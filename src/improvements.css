@@ -1,0 +1,19 @@
+.lesson-modal{border:1px solid #dfe5dd;padding:0;color:var(--ink);margin:auto}
+.lesson-modal::backdrop{background:#20282075;backdrop-filter:blur(3px)}
+.lesson-modal:not([open]){display:none}
+.lesson-note{display:grid;gap:8px;margin-top:20px;font-size:14px}
+.lesson-note textarea{min-height:170px;resize:vertical;border:1px solid #c6d1c2;border-radius:6px;padding:12px;background:#fff;color:#293d2d;font:13px/1.6 'DM Mono',monospace}
+.note-hint,.curriculum-info{font-size:13px;line-height:1.6;color:#576653}
+.note-card{border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:16px;background:#fff}
+.note-card h2{font-size:16px}.note-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.search-results{background:#fff;border:1px solid #cad6c5;border-radius:8px;padding:16px;margin-bottom:24px}
+.search-results h2{font-size:18px;margin:0 0 12px}.search-results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px;cursor:pointer}
+.search-results button:hover{background:#eef4eb}.search-results small{display:block;color:#63745d;margin-top:4px}
+.topic-chips button{border:1px solid #d9e2d4;border-radius:4px;background:#f3f6f0;color:#465b40;padding:7px;cursor:pointer;font-size:11px}
+.topbar-actions select{max-width:125px;border:1px solid #d8e1d3;border-radius:5px;padding:6px;background:#fff;font-size:12px}
+.storage-warning{padding:14px;background:#fff0d9;color:#6b461e;border:1px solid #d6b27a;border-radius:6px;font-size:13px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #40734b;outline-offset:3px}
+.lesson-intro{font-size:15px}.insight-box p,.challenge-box p{font-size:13px}
+.lesson-scroll .exercise-block h3{font-size:15px}.answer-option{font-size:13px}
+@media(max-width:720px){.topbar{flex-wrap:wrap;height:auto;gap:10px;padding:12px}.topbar-actions{width:100%}.search-box{flex:1;width:auto;border:1px solid #dbe3d6}.search-box input{display:block}.search-box kbd{display:none}.lesson-modal{width:calc(100% - 16px)}.lesson-actions{gap:7px}.lesson-footer{padding:12px}.lesson-note textarea{font-size:16px}.path-row{flex-wrap:wrap}}

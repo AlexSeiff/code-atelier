@@ -1,0 +1,97 @@
+import { useEffect, useRef } from 'react';
+import { Compartment, EditorState } from '@codemirror/state';
+import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore, redo, undo } from '@codemirror/commands';
+import { acceptCompletion, autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
+import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+import { openSearchPanel, searchKeymap } from '@codemirror/search';
+import { tags } from '@lezer/highlight';
+import { editorConfig } from './editorLanguages';
+
+const colors = HighlightStyle.define([
+  { tag: tags.keyword, color: '#569cd6' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#ce9178' },
+  { tag: tags.comment, color: '#6a9955' },
+  { tag: [tags.number, tags.bool, tags.null], color: '#b5cea8' },
+  { tag: [tags.typeName, tags.className], color: '#4ec9b0' },
+  { tag: tags.function(tags.variableName), color: '#dcdcaa' },
+  { tag: [tags.variableName, tags.propertyName], color: '#9cdcfe' },
+]);
+
+const theme = EditorView.theme({
+  '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4', fontSize: '16px' },
+  '&.cm-focused': { outline: '2px solid #78a580', outlineOffset: '2px' },
+  '.cm-content': { fontFamily: "Consolas, 'Cascadia Code', monospace", minHeight: '230px', padding: '12px 0', caretColor: '#fff' },
+  '.cm-scroller': { overflow: 'auto', lineHeight: '1.7', maxHeight: '600px' },
+  '.cm-gutters': { backgroundColor: '#252526', color: '#999', border: 'none' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#ffffff08' },
+  '.cm-cursor': { borderLeftColor: '#fff' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: '#264f78' },
+  '.cm-matchingBracket': { backgroundColor: '#3a5142', outline: '1px solid #8da78f' },
+  '.cm-tooltip, .cm-panels': { backgroundColor: '#252526', color: '#eee', borderColor: '#666' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: '#264f78', color: '#fff' },
+  '.cm-search input': { color: '#fff', backgroundColor: '#333', border: '1px solid #666' },
+}, { dark: true });
+
+export function LanguageEditor({ value, language, onChange, label = 'Your answer and notes' }: {
+  value: string; language: string; onChange: (value: string) => void; label?: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<EditorView | null>(null);
+  const mode = useRef(new Compartment());
+  const callback = useRef(onChange);
+  callback.current = onChange;
+
+  useEffect(() => {
+    const editor = new EditorView({
+      parent: host.current!,
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(),
+          indentOnInput(), bracketMatching(), closeBrackets(), autocompletion({ interactionDelay: 0 }),
+          highlightActiveLine(), foldGutter(), syntaxHighlighting(colors), theme,
+          EditorView.lineWrapping,
+          placeholder('Write code or notes…'),
+          EditorView.contentAttributes.of({ 'aria-label': label, 'aria-multiline': 'true', spellcheck: 'false' }),
+          keymap.of([{ key: 'Tab', run: acceptCompletion }, ...completionKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap]),
+          mode.current.of(editorConfig(language).extension()),
+          EditorView.updateListener.of(update => {
+            if (update.docChanged) callback.current(update.state.doc.toString());
+          }),
+        ],
+      }),
+    });
+    view.current = editor;
+    return () => { editor.destroy(); view.current = null; };
+    // Initial value and label belong to this editor session; external changes are applied below.
+  }, []);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (editor && editor.state.doc.toString() !== value) {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+    }
+  }, [value]);
+
+  useEffect(() => {
+    view.current?.dispatch({ effects: mode.current.reconfigure(editorConfig(language).extension()) });
+  }, [language]);
+
+  function command(action: (editor: EditorView) => boolean) {
+    if (view.current) { action(view.current); view.current.focus(); }
+  }
+
+  return <section className="language-editor" aria-label={`${language} editor`}>
+    <div className="editor-heading"><strong>{label}</strong><span>{editorConfig(language).file}</span></div>
+    <div className="editor-toolbar" aria-label="Editor tools">
+      <button onClick={() => command(undo)}>Undo</button>
+      <button onClick={() => command(redo)}>Redo</button>
+      <button onClick={() => command(indentMore)}>Indent</button>
+      <button onClick={() => command(indentLess)}>Outdent</button>
+      <button onClick={() => command(openSearchPanel)}>Find / replace</button>
+    </div>
+    <div ref={host} className="notes-editor-host" />
+    <p className="editor-shortcuts">Ctrl+Space: suggestions · Tab: accept suggestion, otherwise next control · Ctrl+F: find · Ctrl+Z: undo</p>
+  </section>;
+}
