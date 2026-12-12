@@ -4,4 +4,5 @@
 .locale-switch button[aria-pressed='true']{background:#e7efe4;color:#356a4c}
 .locale-switch button:focus-visible{outline:2px solid #78a580;outline-offset:1px}
 @media(max-width:960px){.topbar .locale-switch{display:none}}
-@media(max-width:720px){.locale-switch{padding:2px}.locale-switch button{padding:6px 7px;font-size:11px}}
+/* The 58px sidebar has no room for the switch on phones; the top bar row with the language select does. */
+@media(max-width:720px){.sidebar .locale-switch{display:none}.topbar .locale-switch{display:inline-flex;flex:none;padding:2px}.locale-switch button{padding:6px 8px;font-size:12px;min-height:32px}.topbar-actions select{flex:1 1 0;width:auto;min-width:0}}

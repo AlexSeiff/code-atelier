@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isNotes, isStrings, readSaved, save } from './storage';
+import { addToList, isString, parseEntries, parseList, readStored, updateEntry, useStorageSync } from './storage';
+import { languages } from './languages';
 import { CodeBlock } from './CodeBlock';
 import { BeginnerPlayground } from './BeginnerPlayground';
 import { ProgramTrace } from './ProgramTrace';
@@ -16,16 +17,6 @@ import { CliGuide } from './cliGuide/CliGuide';
 const NotesEditor = lazy(() => import('./NotesEditor').then(module => ({ default: module.NotesEditor })));
 const PracticeLab = lazy(() => import('./PracticeLab').then(module => ({ default: module.PracticeLab })));
 
-const languages = [
-  { name: 'JavaScript', mark: 'JS', color: '#e9bd42' },
-  { name: 'TypeScript', mark: 'TS', color: '#528bd4' },
-  { name: 'Python', mark: 'Py', color: '#5593a6' },
-  { name: 'Java', mark: '☕', color: '#d88350' },
-  { name: 'Rust', mark: 'Rs', color: '#bf7950' },
-  { name: 'C#', mark: 'C#', color: '#8a72bb' },
-  { name: 'Go', mark: 'Go', color: '#2096a6' },
-  { name: 'SQL', mark: 'SQL', color: '#4b927d' },
-];
 // The second entry names the page; its label comes from the locale files.
 const navigation = [
   ['◫', 'Overview'],
@@ -37,21 +28,25 @@ const navigation = [
   ['›_', 'CLI guide'],
   ['▤', 'My notes'],
 ] as const;
+type Page = (typeof navigation)[number][1];
+const completedKey = 'atelier-completed';
+const notesKey = 'atelier-notes';
+const parseNotes = (raw: string | null) => parseEntries(raw, isString);
 const sequenceKeys = ['values', 'traces', 'conditions', 'functions', 'linking', 'changes'] as const;
 const sqlSequenceKeys = ['values', 'columns', 'tables', 'filters', 'queries', 'changes'] as const;
 
 export default function App() {
   const { t, i18n } = useTranslation();
   const [initial] = useState(() => {
-    const completed = readSaved('atelier-completed', [], isStrings);
-    const notes = readSaved('atelier-notes', {}, isNotes);
+    const completed = readStored(completedKey, parseList);
+    const notes = readStored(notesKey, parseNotes);
     let language = 'JavaScript';
     let error = completed.error || notes.error;
     try { language = localStorage.getItem('atelier-language') || language; } catch { error = true; }
     return { completed: completed.value, notes: notes.value, language, error };
   });
   const [languageName, setLanguageName] = useState(initial.language);
-  const [activeNav, setActiveNav] = useState('Overview');
+  const [activeNav, setActiveNav] = useState<Page>('Overview');
   const [activeTrack, setActiveTrack] = useState(0);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [lessonOpen, setLessonOpen] = useState(false);
@@ -63,21 +58,26 @@ export default function App() {
   const [curriculumOpen, setCurriculumOpen] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [notice, setNotice] = useState('');
+  const [editorToggles, setEditorToggles] = useState<Record<string, boolean>>({});
   const dialog = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
   const language = languages.find(item => item.name === languageName) ?? languages[0];
   // Literal keys keep the locale files statically checkable by x18n.
-  const navLabel = (page: string) =>
-    page === 'Overview' ? t('app.nav.overview')
-      : page === 'Learning paths' ? t('app.nav.paths')
-        : page === 'Practice lab' ? t('app.nav.lab')
-          : page === 'Vocabulary' ? t('app.nav.vocab')
-            : page === 'AI diff' ? t('app.nav.diff')
-              : page === 'Agent lab' ? t('app.nav.agent')
-                : page === 'CLI guide' ? t('app.nav.cli')
-                  : t('app.nav.notes');
+  // The switch is exhaustive over Page, so a new or misspelled page fails to compile.
+  const navLabel = (page: Page): string => {
+    switch (page) {
+      case 'Overview': return t('app.nav.overview');
+      case 'Learning paths': return t('app.nav.paths');
+      case 'Practice lab': return t('app.nav.lab');
+      case 'Vocabulary': return t('app.nav.vocab');
+      case 'AI diff': return t('app.nav.diff');
+      case 'Agent lab': return t('app.nav.agent');
+      case 'CLI guide': return t('app.nav.cli');
+      case 'My notes': return t('app.nav.notes');
+    }
+  };
   const activeNavLabel = navLabel(activeNav);
   const tracks = useCurriculum(language.name);
   const track = tracks[activeTrack];
@@ -96,7 +96,14 @@ export default function App() {
   const savedNotes = Object.entries(notes).filter(([, text]) => text.trim());
   const oldProgress = completed.some(key => !key.includes(':v2:'));
   const sequence = (language.name === 'SQL' ? sqlSequenceKeys : sequenceKeys).map(key => t(`app.sequence.${language.name === 'SQL' ? 'sql' : 'code'}.${key}`));
-  const shortcutModifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg';
+  const shortcutModifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : t('app.search.ctrl');
+  const editorOpen = editorToggles[currentKey] ?? Boolean(notes[currentKey]?.trim());
+
+  // Other tabs write the same keys; show their changes here too.
+  useStorageSync([completedKey, notesKey], key => {
+    if (key !== notesKey) setCompleted(readStored(completedKey, parseList).value);
+    if (key !== completedKey) setNotes(readStored(notesKey, parseNotes).value);
+  });
 
   useEffect(() => {
     setShowAnswer(false);
@@ -127,10 +134,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  function persist(key: string, value: unknown) {
-    if (!save(key, value)) setStorageError(true);
-  }
-
   function chooseLanguage(name: string) {
     setLanguageName(name);
     setActiveTrack(0);
@@ -147,16 +150,30 @@ export default function App() {
   }
 
   function completeLesson() {
-    const updated = completed.includes(currentKey) ? completed : [...completed, currentKey];
-    setCompleted(updated);
-    persist('atelier-completed', updated);
+    const saved = addToList(completedKey, currentKey);
+    if (saved.value) setCompleted(saved.value);
+    else setCompleted(current => current.includes(currentKey) ? current : [...current, currentKey]);
+    if (!saved.ok) setStorageError(true);
     setNotice(t('app.lesson.completedNotice'));
   }
 
   function updateNote(text: string) {
-    const updated = { ...notes, [currentKey]: text };
-    setNotes(updated);
-    persist('atelier-notes', updated);
+    const saved = updateEntry(notesKey, [currentKey], text, parseNotes);
+    if (saved.value) setNotes(saved.value);
+    else setNotes(current => ({ ...current, [currentKey]: text }));
+    if (!saved.ok) setStorageError(true);
+  }
+
+  /** Writes this tab's entries into storage one by one, so nothing it could not read is replaced. */
+  function retrySave() {
+    let ok = completed.every(key => addToList(completedKey, key).ok);
+    ok = Object.entries(notes).every(([key, text]) => updateEntry(notesKey, [key], text, parseNotes).ok) && ok;
+    try { localStorage.setItem('atelier-language', language.name); } catch { ok = false; }
+    if (ok) {
+      setCompleted(readStored(completedKey, parseList).value);
+      setNotes(readStored(notesKey, parseNotes).value);
+    }
+    setStorageError(!ok);
   }
 
   function advance() {
@@ -199,12 +216,7 @@ export default function App() {
         </div>
       </header>
       <div className="page-wrap">
-        {storageError && <p className="storage-warning" role="alert">{t('app.storage.readError')} <button onClick={() => {
-          const ok = save('atelier-completed', completed) && save('atelier-notes', notes);
-          let languageSaved = false;
-          try { localStorage.setItem('atelier-language', language.name); languageSaved = true; } catch { /* Keep the warning. */ }
-          setStorageError(!ok || !languageSaved);
-        }}>{t('app.storage.retry')}</button></p>}
+        {storageError && <p className="storage-warning" role="alert">{t('app.storage.readError')} <button onClick={retrySave}>{t('app.storage.retry')}</button></p>}
         {search.trim() && <section className="search-results" aria-label={t('app.search.results')}><h2>{t('app.search.heading')}</h2>
           {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>{t('app.search.empty')}</p>}
         </section>}
@@ -216,7 +228,7 @@ export default function App() {
           </section>
           <section className="language-banner">
             <div className="banner-copy"><span className="section-kicker">{t('app.overview.kicker')}</span><h2>{language.name}</h2><p>{t(`app.languages.${language.name}`)}</p></div>
-            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('paths')}>{t('app.overview.viewLessons', { count: totalLessons })}</button></div>
+            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('Learning paths')}>{t('app.overview.viewLessons', { count: totalLessons })}</button></div>
           </section>
           <div className="learning-sequence" aria-label={t('app.overview.sequenceAria')}>
             {sequence.map((item, i) => <span key={item}><small>{i + 1}</small>{item}</span>)}
@@ -229,7 +241,7 @@ export default function App() {
               <button className="continue-button" onClick={() => openLesson()}>{totalDone ? t('app.overview.continueCta') : t('app.overview.startCta')} →</button>
             </div><div className="continue-progress"><span style={{ width: `${percentage}%` }} /></div>
           </section>
-          <section className="section-block"><div className="section-heading"><h2>{t('app.overview.tracksHeading')}</h2><button className="view-link" onClick={() => setActiveNav('paths')}>{t('app.overview.allLessons')}</button></div>
+          <section className="section-block"><div className="section-heading"><h2>{t('app.overview.tracksHeading')}</h2><button className="view-link" onClick={() => setActiveNav('Learning paths')}>{t('app.overview.allLessons')}</button></div>
             <div className="track-grid">{tracks.map((item, i) =>
               <button className={`track-card ${i === 0 ? 'track-featured' : ''}`} key={item.id} onClick={() => openLesson(i, resumeLesson(i))}>
                 <div className="track-card-top"><span className={`track-symbol symbol-${i}`}>{item.icon}</span><span>↗</span></div>
@@ -269,7 +281,7 @@ export default function App() {
       </div>
     </main>
 
-    {lessonOpen && <dialog ref={dialog} key={i18n.language} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
+    {lessonOpen && <dialog ref={dialog} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, input, select, summary, a[href], [tabindex="0"]'));
       const first = controls[0], last = controls[controls.length - 1];
@@ -293,8 +305,11 @@ export default function App() {
         </section>
         <ErrorTrainer key={`errors:${currentKey}`} language={language.name} lessonId={lesson.id} />
         <div className="challenge-box"><span className="challenge-label">{t('app.lesson.challenge')}</span><p>{lesson.task}</p></div>
-        <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
-        <p className="note-hint">{t('app.lesson.hint')}</p>
+        <button className="outline-button editor-toggle" aria-expanded={editorOpen} aria-controls={editorOpen ? 'lesson-editor' : undefined} onClick={() => setEditorToggles(current => ({ ...current, [currentKey]: !editorOpen }))}>{t('app.lesson.openEditor')}</button>
+        {editorOpen && <div id="lesson-editor" className="lesson-editor">
+          <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
+          <p className="note-hint">{t('app.lesson.hint')}</p>
+        </div>}
         <button className="outline-button" aria-expanded={showAnswer} onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? t('app.lesson.hideAnswer') : t('app.lesson.showAnswer')}</button>
         {showAnswer && <section className="reference-answer"><h3>{t('app.lesson.reference')}</h3><CodeBlock code={lesson.solution} language={language.name} /><p>{lesson.explanation}</p></section>}
       </div>

@@ -17,3 +17,5 @@ button:disabled{opacity:.55;cursor:default}
 .lesson-intro{font-size:15px}.insight-box p,.challenge-box p{font-size:13px}
 .lesson-scroll .exercise-block h3{font-size:15px}.answer-option{font-size:13px}
 @media(max-width:720px){.topbar{flex-wrap:wrap;height:auto;gap:10px;padding:12px}.topbar-actions{width:100%}.search-box{flex:1;width:auto;border:1px solid #dbe3d6}.search-box input{display:block}.search-box kbd{display:none}.lesson-modal{width:calc(100% - 16px)}.lesson-actions{gap:7px}.lesson-footer{padding:12px}.lesson-note textarea{font-size:16px}.path-row{flex-wrap:wrap}}
+.editor-toggle{display:block;margin:20px 0 12px}
+.lesson-editor{margin-bottom:16px}

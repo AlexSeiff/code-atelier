@@ -27,6 +27,7 @@
       "aria": "Lektionen suchen",
       "placeholder": "Lektionen suchen…",
       "shortcut": "{{modifier}} K",
+      "ctrl": "Strg",
       "results": "Suchergebnisse",
       "heading": "Lektionen",
       "empty": "Keine passenden Lektionen"
@@ -124,7 +125,7 @@
     "footer": {
       "tagline": "CODE ATELIER · CODE VERSTEHEN",
       "how": "So lernst du mit dem Lernpfad",
-      "howText": "Lies die Erklärung, verfolge das Beispiel, beantworte die Verständnisfrage und bearbeite die Übung. Sieh dir anschließend einen möglichen Denkweg an. Der Editor folgt deiner Sprachauswahl. Code wird nicht ausgeführt oder automatisch bewertet. „Als abgeschlossen markieren“ hält deine eigene Einschätzung fest. Für berufliche Sicherheit brauchst du zusätzlich eigene Projekte und Tests."
+      "howText": "Lies die Erklärung, verfolge das Beispiel, beantworte die Verständnisfrage und bearbeite die Übung. Sieh dir anschließend einen möglichen Denkweg an. Der Editor folgt deiner Sprachauswahl und führt Code nicht aus. Nur JavaScript-Beispiele lassen sich im Browser ausprobieren; bewertet wird nichts automatisch. „Als abgeschlossen markieren“ hält deine eigene Einschätzung fest. Für berufliche Sicherheit brauchst du zusätzlich eigene Projekte und Tests."
     },
     "lesson": {
       "breadcrumb": "LERNPFAD {{track}} / LEKTION {{index}} VON {{total}}",
@@ -136,7 +137,8 @@
       "correct": "Richtig. ",
       "incorrect": "Noch nicht ganz. ",
       "challenge": "CODE VERSTEHEN",
-      "hint": "Lies den Code zuerst. Verfolge Werte und Auswirkungen oder notiere deine Erklärung. Kleine Änderungen zum Prüfen sind optional. Code wird hier nicht ausgeführt oder bewertet.",
+      "hint": "Lies den Code zuerst. Verfolge Werte und Auswirkungen oder notiere deine Erklärung. Kleine Änderungen zum Prüfen sind optional. Der Editor führt Code nicht aus und bewertet ihn nicht.",
+      "openEditor": "Notizen oder Code bearbeiten",
       "showAnswer": "Beispielerklärung ansehen",
       "hideAnswer": "Erklärung ausblenden",
       "reference": "Ein möglicher Denkweg",

@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageEditor } from './LanguageEditor';
 import { editorConfig } from './editorLanguages';
-import { isNotes, readSaved, save } from './storage';
+import { isString, parseEntries, readStored, updateEntry } from './storage';
+
+const draftsKey = 'atelier-drafts';
+const parseDrafts = (raw: string | null) => parseEntries(raw, isString);
 
 export function PracticeLab({ language }: { language: string }) {
   const { t, i18n } = useTranslation();
-  const [initial] = useState(() => readSaved('atelier-drafts', {}, isNotes));
+  const [initial] = useState(() => readStored(draftsKey, parseDrafts));
   const [drafts, setDrafts] = useState(initial.value);
   const [error, setError] = useState(initial.error);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -15,9 +18,9 @@ export function PracticeLab({ language }: { language: string }) {
   const value = drafts[language] ?? starter;
 
   function update(text: string) {
-    const next = { ...drafts, [language]: text };
-    setDrafts(next);
-    setError(!save('atelier-drafts', next));
+    const saved = updateEntry(draftsKey, [language], text, parseDrafts);
+    setDrafts(saved.value ?? { ...drafts, [language]: text });
+    setError(!saved.ok);
   }
 
   function download() {

@@ -45,6 +45,7 @@ test('translates lesson content, code comments and the editor, and returns to Ge
   await expect(dialog.getByRole('heading', { name: lesson.title })).toBeVisible();
   await expect(dialog.getByText(lesson.why, { exact: true })).toBeVisible();
   await expect(page.getByText('COMPREHENSION QUESTION', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit notes or code' }).click();
   await expect(page.getByLabel('Read code and take notes')).toContainText(lesson.code.split('\n')[0]);
 
   await page.getByRole('button', { name: 'Close lesson' }).click();
@@ -53,6 +54,7 @@ test('translates lesson content, code comments and the editor, and returns to Ge
   const german = curricula.JavaScript[0].lessons[0];
   await expect(dialog.getByRole('heading', { name: german.title })).toBeVisible();
   await expect(page.getByText('VERSTÄNDNISFRAGE', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Code lesen und Notizen festhalten')).toBeVisible();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).toContainText(german.code.split('\n')[0]);
 });
 
@@ -60,6 +62,7 @@ test('keeps notes and completion attached to the lesson across a language switch
   await page.goto('/');
   await page.locator('.topbar .locale-switch').getByRole('button', { name: 'English' }).click();
   await page.getByRole('button', { name: 'Start the first lesson' }).click();
+  await page.getByRole('button', { name: 'Edit notes or code' }).click();
   await page.getByLabel('Read code and take notes').fill('The variable holds Ada.');
   await page.getByRole('button', { name: 'Mark as completed', exact: true }).click();
   await page.getByRole('button', { name: 'Close lesson' }).click();

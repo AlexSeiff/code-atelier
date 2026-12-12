@@ -27,6 +27,7 @@
       "aria": "Search lessons",
       "placeholder": "Search lessons…",
       "shortcut": "{{modifier}} K",
+      "ctrl": "Ctrl",
       "results": "Search results",
       "heading": "Lessons",
       "empty": "No matching lessons"
@@ -124,7 +125,7 @@
     "footer": {
       "tagline": "CODE ATELIER · UNDERSTAND CODE",
       "how": "How to learn with the path",
-      "howText": "Read the explanation, trace the example, answer the comprehension question and work on the exercise. Then look at one possible line of reasoning. The editor follows your language selection. Code is not executed or graded automatically. “Mark as completed” records your own assessment. For professional confidence, you also need your own projects and tests."
+      "howText": "Read the explanation, trace the example, answer the comprehension question and work on the exercise. Then look at one possible line of reasoning. The editor follows your language selection and does not run code. Only JavaScript examples can be tried out in the browser; nothing is graded automatically. “Mark as completed” records your own assessment. For professional confidence, you also need your own projects and tests."
     },
     "lesson": {
       "breadcrumb": "PATH {{track}} / LESSON {{index}} OF {{total}}",
@@ -136,7 +137,8 @@
       "correct": "Correct. ",
       "incorrect": "Not quite. ",
       "challenge": "UNDERSTAND THE CODE",
-      "hint": "Read the code first. Trace values and effects, or write down your explanation. Small changes to check are optional. Code is not executed or graded here.",
+      "hint": "Read the code first. Trace values and effects, or write down your explanation. Small changes to check are optional. The editor does not run or grade code.",
+      "openEditor": "Edit notes or code",
       "showAnswer": "Show example explanation",
       "hideAnswer": "Hide explanation",
       "reference": "One possible line of reasoning",
