@@ -1,0 +1,27 @@
+/*
+ * Semantic text tokens. Each one is measured against every light surface it sits on
+ * (#fcfcfa, #fdfdfa, #fbfcf9, #fbfcf8, #f6f7f3, #fafbf8, #eaf0e7, #eaf1e9, #e7efe4, #e8efe4,
+ * #edf3eb, #f2f6ef, #f2eee6, #f4f5f1, #f0f4ed, #f2f4ef, #ffffff); the lowest ratio is noted.
+ */
+:root{
+  --text-strong:#242c25;   /* headings, ≥12.2:1 */
+  --text:#39433a;          /* body copy, ≥8.8:1 */
+  --text-muted:#5a655b;    /* helper text and descriptions, ≥5.2:1 */
+  --text-subtle:#5f6b60;   /* labels, eyebrows, kickers, metadata, ≥4.75:1 */
+  --text-accent:#3d6b4c;   /* green text links and arrows, ≥5.2:1 */
+  --text-warm:#80552f;     /* labels on the warm challenge tint, ≥5.5:1 */
+  --focus-ring:#3f7255;    /* ≥5.2:1 against the page, top bar and field backgrounds */
+}
+/* Language marks keep their hue; 45% black reaches ≥4.87:1 on the 83%-white tint (JavaScript is the lowest).
+   Declared on the mark itself because --lang-color is set inline per language. */
+.language-mark{--lang-ink:color-mix(in srgb,var(--lang-color),#000 45%)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    transition-delay:0s!important;
+    scroll-behavior:auto!important;
+  }
+}

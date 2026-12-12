@@ -18,7 +18,7 @@
 .cli-card-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer}
 .cli-card-toggle code,.cli-proposed code{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
 .cli-chevron{margin-left:auto;font-size:18px;color:var(--muted)}
-.cli-badge{flex:none;font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:2px 9px}
+.cli-badge{flex:none;font-size:12px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:2px 9px}
 .badge-safe{background:var(--safe-bg);color:var(--safe-ink)}
 .badge-caution{background:var(--caution-bg);color:var(--caution-ink)}
 .badge-danger{background:var(--danger-bg);color:var(--danger-ink)}

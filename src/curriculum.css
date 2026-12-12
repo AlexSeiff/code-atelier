@@ -1,6 +1,6 @@
 .learning-sequence{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 26px}
 .learning-sequence>span{display:flex;align-items:center;gap:7px;font-size:14px;color:#425b47}
-.learning-sequence small{display:grid;place-items:center;width:22px;height:22px;background:#e4eddf;border-radius:50%;font-size:11px}
+.learning-sequence small{display:grid;place-items:center;width:22px;height:22px;background:#e4eddf;border-radius:50%;font-size:12px}
 .lesson-list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:6px}
 .lesson-list button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:#f6f8f2;border:1px solid #e0e6db;border-radius:6px;padding:12px;color:#314636;cursor:pointer;font-size:14px}
 .lesson-list button:hover{background:#e8f0e2;border-color:#96b08c}
