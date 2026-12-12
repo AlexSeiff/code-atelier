@@ -42,6 +42,16 @@ for (const [language, tracks] of Object.entries(curricula)) {
     await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
     const lessonDialog = page.getByRole('dialog');
     await expect(lessonDialog.getByRole('heading', { name: first.title })).toBeVisible();
+    await expect(lessonDialog.locator('.beginner-playground')).toBeVisible();
+    const trace = lessonDialog.getByRole('region', { name: 'Programmablauf' });
+    await trace.getByRole('button', { name: 'Schritt weiter' }).click();
+    await expect(trace.locator('[aria-current="step"] code')).toContainText('Ada');
+    await trace.getByRole('button', { name: 'Schritt weiter' }).click();
+    await expect(trace.locator('.trace-states > div').last()).toContainText('Ada');
+    await trace.getByRole('button', { name: 'Schritt zurück' }).click();
+    await expect(trace.locator('.trace-states > div').last()).not.toContainText('Ada');
+    await trace.locator('summary').click();
+    await expect(trace.locator('.language-route')).toBeVisible();
     await expect(page.locator('.code-example')).toContainText(first.code.split('\n')[0]);
     await page.locator('.answer-list button').nth(first.answer).click();
     await expect(page.locator('.quiz-feedback')).toContainText('Richtig.');

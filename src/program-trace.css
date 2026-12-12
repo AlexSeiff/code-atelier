@@ -1,0 +1,15 @@
+.program-trace { margin: 20px 0; padding: 16px; border: 1px solid #c9d6cb; border-radius: 8px; }
+.program-trace h3 { margin-top: 0; }
+.trace-source { background: #edf2eb; overflow: auto; padding: 8px 0; }
+.trace-source > div { display: flex; padding: 2px 8px; border-left: 4px solid transparent; }
+.trace-source [aria-current] { border-color: #315d39; background: #cfe3cb; font-weight: bold; }
+.trace-source span { width: 2em; flex: none; color: #53644f; }
+.trace-source code { white-space: pre; tab-size: 4; }
+.trace-states, .language-route { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trace-states > div, .language-route li { padding: 8px 12px; background: #edf2eb; border-radius: 4px; }
+.trace-states small, .trace-states b { display: block; }
+.trace-states table { border-collapse: collapse; }
+.trace-states td, .trace-states th { border: 1px solid #768870; padding: 2px 8px; }
+.program-trace .trace-actions, .program-trace details { margin-top: 14px; }
+.program-trace summary { cursor: pointer; }
+.language-route { list-style-position: inside; padding: 0; }

@@ -5,6 +5,7 @@ import './styles.css';
 import './improvements.css';
 import './readability.css';
 import './curriculum.css';
+import './beginner-playground.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

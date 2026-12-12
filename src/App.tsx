@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { isNotes, isStrings, readSaved, save } from './storage';
 import { CodeBlock } from './CodeBlock';
+import { BeginnerPlayground } from './BeginnerPlayground';
+import { ProgramTrace } from './ProgramTrace';
 import { curricula, findSavedLesson, lessonKey } from './curriculum';
 
 const NotesEditor = lazy(() => import('./NotesEditor').then(module => ({ default: module.NotesEditor })));
@@ -235,7 +237,7 @@ export default function App() {
 
     {lessonOpen && <dialog ref={dialog} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
       if (event.key !== 'Tab') return;
-      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, input, select, a[href], [tabindex="0"]'));
+      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, input, select, summary, a[href], [tabindex="0"]'));
       const first = controls[0], last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -249,6 +251,8 @@ export default function App() {
         <div className="insight-box"><div><strong>Warum das wichtig ist</strong><p>{lesson.why}</p></div></div>
         <div className="code-example"><div className="code-head"><span>Beispiel Schritt für Schritt lesen</span><span>{language.name}</span></div><CodeBlock code={lesson.code} language={language.name} /></div>
         {lesson.codeNote && <p className="code-context">{lesson.codeNote}</p>}
+        {activeTrack === 0 && lessonIndex === 0 && <ProgramTrace key={language.name} language={language.name} code={lesson.code} />}
+        {activeTrack === 0 && <BeginnerPlayground key={`${language.name}:${lessonIndex}`} language={language.name} lessonIndex={lessonIndex} />}
         <section className="exercise-block"><div className="exercise-label">VERSTÄNDNISFRAGE</div><h3>{lesson.question}</h3>
           <div className="answer-list">{lesson.choices.map((choice, i) => <button key={choice} aria-pressed={selectedAnswer === i} className={`answer-option ${selectedAnswer === i ? (i === lesson.answer ? 'correct' : 'incorrect') : ''}`} onClick={() => setSelectedAnswer(i)}>{choice}</button>)}</div>
           {selectedAnswer !== null && <p role="status" className="quiz-feedback">{selectedAnswer === lesson.answer ? 'Richtig. ' : 'Noch nicht ganz. '}{lesson.feedback}</p>}

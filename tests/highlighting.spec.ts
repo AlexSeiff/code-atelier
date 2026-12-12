@@ -35,4 +35,5 @@ test('larger mobile text does not overflow the page', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
   await expect(page.locator('.lesson-intro')).toHaveCSS('font-size', '17px');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
