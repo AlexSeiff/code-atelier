@@ -385,7 +385,9 @@
       "running": "Running …",
       "empty": "No output.",
       "timeout": "No response after 2 seconds. The run was stopped – check whether a loop never ends.",
-      "note": "Only this box really runs code. Your code runs isolated in a browser sandbox, without access to this page or your data."
+      "note": "Only this box really runs code. Your code runs isolated in a browser sandbox, without access to this page or your data. There is no web page there: document, window and localStorage are missing.",
+      "noPage": "Note: the code runs without a web page – document, window and localStorage do not exist here.",
+      "truncated": "Output cut off: nothing more is shown after 1000 lines."
     },
     "errors": {
       "kicker": "ERROR TRAINER",

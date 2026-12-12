@@ -385,7 +385,9 @@
       "running": "Läuft …",
       "empty": "Keine Ausgabe.",
       "timeout": "Nach 2 Sekunden kam keine Rückmeldung. Der Lauf wurde abgebrochen – prüfe, ob eine Schleife endlos läuft.",
-      "note": "Nur dieser Kasten führt Code wirklich aus. Dein Code läuft isoliert in einer Sandbox im Browser, ohne Zugriff auf diese Seite oder deine Daten."
+      "note": "Nur dieser Kasten führt Code wirklich aus. Dein Code läuft isoliert in einer Sandbox im Browser, ohne Zugriff auf diese Seite oder deine Daten. Es gibt dort keine Webseite: document, window und localStorage fehlen.",
+      "noPage": "Hinweis: Der Code läuft ohne Webseite – document, window und localStorage gibt es hier nicht.",
+      "truncated": "Ausgabe gekürzt: Nach 1000 Zeilen wird nichts mehr angezeigt."
     },
     "errors": {
       "kicker": "FEHLER-TRAINER",

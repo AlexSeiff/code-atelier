@@ -321,11 +321,13 @@ function Prediction({ accepted, progress, onChange }: {
 type SandboxLine = { kind: 'line' | 'error'; text: string };
 type SandboxStatus = 'idle' | 'running' | 'done' | 'timeout';
 const SANDBOX_TIMEOUT_MS = 2000;
-/** Quiet time after the last timer before the frame reports "done"; lets promise callbacks settle. */
+/** Quiet time after the last timer before the worker reports "done"; lets promise callbacks settle. */
 const SANDBOX_SETTLE_MS = 50;
+/** Lines shown per run; more output is dropped so a printing loop cannot flood the page. */
+const SANDBOX_MAX_LINES = 1000;
 
 /**
- * Runs learner code without giving it access to this page.
+ * Runs learner code without giving it access to this page, and keeps it killable.
  *
  * Safety model:
  * - The code never runs in this document: no eval or new Function here.
@@ -333,13 +335,18 @@ const SANDBOX_SETTLE_MS = 50;
  *   WITHOUT allow-same-origin. The frame therefore has an opaque origin: it cannot read
  *   this page's DOM, cookies or localStorage, cannot navigate the top window, open popups
  *   or submit forms.
- * - The code is embedded as a JSON string literal (with "<" escaped), so it cannot close
- *   the surrounding <script> tag; it is evaluated inside the frame only.
- * - The frame reports console output via postMessage. We accept a message only if it
- *   comes from exactly that frame's window (event.source) and carries this run's id, and
- *   we render the received text as plain text.
- * - The frame reports completion once pending timers are done and promise callbacks had
- *   SANDBOX_SETTLE_MS to settle; without it within SANDBOX_TIMEOUT_MS the frame is removed.
+ * - The frame does not run the learner code either. It starts a dedicated Worker from a
+ *   Blob URL (falling back to a data: URL) and only relays messages. The code runs in that
+ *   worker: a separate thread without DOM, window or storage, inside the frame's opaque origin.
+ * - The code reaches the frame only as an escaped JSON string literal (with "<" escaped), so it
+ *   cannot close the surrounding <script> tag, and reaches the worker only as message data.
+ * - We accept a message only if it comes from exactly that frame's window (event.source) and
+ *   carries this run's id, and we render the received text as plain text.
+ * - The worker reports completion once pending timers are done and promise callbacks had
+ *   SANDBOX_SETTLE_MS to settle. Without it within SANDBOX_TIMEOUT_MS the frame is removed,
+ *   which also terminates its worker. Because neither this page nor the frame runs learner
+ *   code on its own thread, the timeout fires even in browsers that run sandboxed frames in
+ *   the page's process (Firefox, Safari), so an endless loop cannot freeze the tab.
  */
 function JsSandbox({ code }: { code: string }) {
   const { t } = useTranslation();
@@ -357,11 +364,19 @@ function JsSandbox({ code }: { code: string }) {
     iframe.setAttribute('aria-hidden', 'true');
     iframe.tabIndex = -1;
     iframe.style.display = 'none';
-    iframe.srcdoc = sandboxDocument(source, runId);
+    iframe.srcdoc = sandboxDocument(source, runId, { noPage: t('app.sandbox.noPage'), truncated: t('app.sandbox.truncated') });
     const collected: SandboxLine[] = [];
+    // Lines arrive as one message each; rendering them in batches keeps a burst of output cheap.
+    let flushTimer: number | undefined;
+    const flush = () => {
+      window.clearTimeout(flushTimer);
+      flushTimer = undefined;
+      setLines([...collected]);
+    };
     const stop = () => {
       window.removeEventListener('message', onMessage);
       window.clearTimeout(timer);
+      flush();
       iframe.remove();
       if (stopRun.current === stop) stopRun.current = null;
     };
@@ -370,8 +385,9 @@ function JsSandbox({ code }: { code: string }) {
       const data = event.data as { id?: unknown; type?: unknown; text?: unknown } | null;
       if (!data || data.id !== runId) return;
       if ((data.type === 'line' || data.type === 'error') && typeof data.text === 'string') {
+        if (collected.length > SANDBOX_MAX_LINES) return;
         collected.push({ kind: data.type, text: data.text });
-        setLines([...collected]);
+        flushTimer ??= window.setTimeout(flush, 16);
       } else if (data.type === 'done') {
         stop();
         setStatus('done');
@@ -404,46 +420,102 @@ function JsSandbox({ code }: { code: string }) {
   </details>;
 }
 
+/**
+ * Script of the worker that runs the learner code. It is constant: the code and the
+ * translated texts arrive as message data, never as part of this source.
+ */
+const SANDBOX_WORKER = `
+const post = (type, text) => postMessage({ type, text });
+let texts = { noPage: '', truncated: '' };
+let count = 0;
+const print = (type, text) => {
+  if (count < ${SANDBOX_MAX_LINES}) post(type, text);
+  else if (count === ${SANDBOX_MAX_LINES}) post('error', texts.truncated);
+  count++;
+};
+const show = value => {
+  if (typeof value === 'string') return value;
+  try { const json = JSON.stringify(value); return json === undefined ? String(value) : json; } catch { return String(value); }
+};
+const pageGlobal = /\\b(document|window|localStorage|sessionStorage|alert|prompt|confirm)\\b/;
+const describe = error => {
+  if (!error || !error.name) return show(error);
+  const text = error.name + ': ' + error.message;
+  return error.name === 'ReferenceError' && pageGlobal.test(error.message) ? text + ' (' + texts.noPage + ')' : text;
+};
+for (const method of ['log', 'info', 'warn', 'error', 'debug']) console[method] = (...args) => print('line', args.map(show).join(' '));
+// preventDefault keeps the error inside the worker; it is reported once, as a console line.
+self.addEventListener('error', event => { event.preventDefault(); print('error', event.error ? describe(event.error) : String(event.message)); });
+self.addEventListener('unhandledrejection', event => { event.preventDefault(); print('error', describe(event.reason)); });
+// "done" waits until every pending timer has fired or was cleared, plus a short settle time
+// for promise callbacks and unhandled rejections. Timers that never end hit the parent's timeout.
+const realSetTimeout = setTimeout, realClearTimeout = clearTimeout, realSetInterval = setInterval;
+const pending = new Set();
+let finished = false;
+const settle = () => realSetTimeout(() => {
+  if (!finished && pending.size === 0) { finished = true; post('done'); }
+}, ${SANDBOX_SETTLE_MS});
+// Timer callbacks report their own errors: WebKit hides details of uncaught worker errors ("Script error.").
+const callable = (handler, args) => {
+  const run = typeof handler === 'function' ? () => handler(...args) : () => (0, eval)(String(handler));
+  return () => { try { run(); } catch (error) { print('error', describe(error)); } };
+};
+self.setTimeout = (handler, delay, ...args) => {
+  const run = callable(handler, args);
+  const handle = realSetTimeout(() => { pending.delete(handle); run(); settle(); }, delay);
+  pending.add(handle);
+  return handle;
+};
+self.setInterval = (handler, delay, ...args) => {
+  const handle = realSetInterval(callable(handler, args), delay);
+  pending.add(handle);
+  return handle;
+};
+self.clearTimeout = self.clearInterval = handle => { pending.delete(handle); realClearTimeout(handle); settle(); };
+self.onmessage = event => {
+  self.onmessage = null;
+  texts = event.data.texts;
+  try { (0, eval)(event.data.code); }
+  catch (error) { print('error', describe(error)); }
+  settle();
+};
+post('ready');
+`;
+
 /** HTML for the sandboxed frame; the learner's code only ever appears as an escaped string literal. */
-function sandboxDocument(code: string, runId: string) {
-  const literal = (value: string) => JSON.stringify(value).replace(/</g, '\\u003c');
+function sandboxDocument(code: string, runId: string, texts: { noPage: string; truncated: string }) {
+  const literal = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
   return `<!doctype html><meta charset="utf-8"><script>
 (() => {
   const id = ${literal(runId)};
+  const start = { code: ${literal(code)}, texts: ${literal(texts)} };
+  const source = ${literal(SANDBOX_WORKER)};
   // Output of the learner's own code is not secret; the opaque-origin frame cannot know a stricter target.
   const send = (type, text) => parent.postMessage({ id, type, text }, '*');
-  const show = value => {
-    if (typeof value === 'string') return value;
-    try { const json = JSON.stringify(value); return json === undefined ? String(value) : json; } catch { return String(value); }
+  // Blob URL first; a data: URL worker is the fallback if a browser refuses Blob workers here.
+  const urls = [
+    () => URL.createObjectURL(new Blob([source], { type: 'text/javascript' })),
+    () => 'data:text/javascript;charset=utf-8,' + encodeURIComponent(source),
+  ];
+  const fail = text => { send('error', text); send('done'); };
+  const launch = attempt => {
+    let worker, ready = false;
+    const next = error => attempt + 1 < urls.length ? launch(attempt + 1) : fail(String(error));
+    try { worker = new Worker(urls[attempt]()); } catch (error) { next(error); return; }
+    worker.onmessage = event => {
+      const data = event.data;
+      if (!data) return;
+      if (data.type === 'ready') { ready = true; worker.postMessage(start); }
+      else if ((data.type === 'line' || data.type === 'error') && typeof data.text === 'string') send(data.type, data.text);
+      else if (data.type === 'done') send('done');
+    };
+    worker.onerror = event => {
+      event.preventDefault();
+      if (!ready) { worker.terminate(); next(event.message || 'Worker failed to start'); }
+      else send('error', String(event.message));
+    };
   };
-  const describe = error => error && error.name ? error.name + ': ' + error.message : show(error);
-  for (const method of ['log', 'info', 'warn', 'error', 'debug']) console[method] = (...args) => send('line', args.map(show).join(' '));
-  window.addEventListener('error', event => send('error', String(event.message)));
-  window.addEventListener('unhandledrejection', event => send('error', describe(event.reason)));
-  // "done" waits until every pending timer has fired or was cleared, plus a short settle time
-  // for promise callbacks and unhandled rejections. Timers that never end hit the parent's timeout.
-  const realSetTimeout = setTimeout, realClearTimeout = clearTimeout, realSetInterval = setInterval;
-  const pending = new Set();
-  let finished = false;
-  const settle = () => realSetTimeout(() => {
-    if (!finished && pending.size === 0) { finished = true; send('done'); }
-  }, ${SANDBOX_SETTLE_MS});
-  const callable = (handler, args) => typeof handler === 'function' ? () => handler(...args) : () => (0, eval)(String(handler));
-  window.setTimeout = (handler, delay, ...args) => {
-    const run = callable(handler, args);
-    const handle = realSetTimeout(() => { pending.delete(handle); try { run(); } finally { settle(); } }, delay);
-    pending.add(handle);
-    return handle;
-  };
-  window.setInterval = (handler, delay, ...args) => {
-    const handle = realSetInterval(callable(handler, args), delay);
-    pending.add(handle);
-    return handle;
-  };
-  window.clearTimeout = window.clearInterval = handle => { pending.delete(handle); realClearTimeout(handle); settle(); };
-  try { (0, eval)(${literal(code)}); }
-  catch (error) { send('error', describe(error)); }
-  settle();
+  launch(0);
 })();
 </script>`;
 }
