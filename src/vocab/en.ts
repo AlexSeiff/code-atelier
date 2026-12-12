@@ -12,7 +12,7 @@ export const englishVocab: Record<string, Record<string, CardText>> = {
     'js-arrow': { explanation: 'An arrow function is a short way to write a function.' },
     'js-template': { explanation: 'A template literal puts values straight into a piece of text.', example: 'const greeting = `Hello ${name}`;' },
     'js-console-log': { explanation: 'Prints a value to the console so you can see it while the code runs.' },
-    'js-if': { explanation: 'Runs a block only when the condition is true, otherwise the else block.', example: 'if (count > 0) {\n  console.log(\'positive\');\n} else {\n  console.log(\'zero\');\n}' },
+    'js-if': { explanation: 'Runs a block only when the condition is true, otherwise the else block.', example: 'if (count > 0) {\n  console.log(\'positive\');\n} else {\n  console.log(\'zero or negative\');\n}' },
     'js-for-of': { explanation: 'Walks through every entry of a list in order.' },
     'js-map': { explanation: 'Creates a new list in which every entry has been transformed.' },
     'js-object': { explanation: 'An object literal groups named values into one whole.' },
@@ -64,7 +64,7 @@ export const englishVocab: Record<string, Record<string, CardText>> = {
     'java-for': { explanation: 'A counting loop with a start, a condition and a step.' },
     'java-list': { explanation: 'A list that can grow; the type in angle brackets fixes its contents.' },
     'java-void': { explanation: 'The method does not return a value.' },
-    'java-equals': { explanation: 'Compares the contents of objects; == only checks whether it is the same object.' },
+    'java-equals': { explanation: 'Compares the contents of objects. For primitive types like int, == compares values; for objects like String, it only checks whether it is the same object.' },
   },
   Rust: {
     'rs-let': { explanation: 'Creates a name; by default it cannot be changed.' },

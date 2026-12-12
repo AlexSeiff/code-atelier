@@ -111,9 +111,9 @@ export const diffScenarios: DiffScenario[] = [
       change('    count = len(result)', '    len = len(cleaned)'),
       change('    return f"{count} words, longest: {max(map(len, result))}"', '    return f"{len} words, longest: {max(map(len, cleaned))}"'),
     ],
-    behaviorRows: [2, 3],
+    behaviorRows: [2],
     pattern: 'Name verschattet',
-    explanation: 'Die neue Variable heißt len und verdeckt die eingebaute Funktion len. Weil len jetzt eine lokale Variable ist, wirft schon len(cleaned) einen UnboundLocalError, und map(len, …) bekäme eine Zahl statt einer Funktion. result → cleaned ist nur eine Umbenennung.',
+    explanation: 'Die Zuweisung len = len(cleaned) macht len in der ganzen Funktion zu einer lokalen Variable und verdeckt die eingebaute Funktion len. Deshalb wirft schon diese Zeile einen UnboundLocalError. Die return-Zeile übernimmt nur die neuen Namen, result → cleaned und count → len sind dort reine Umbenennungen.',
   },
   {
     id: 'py-password-length',
@@ -238,7 +238,7 @@ export const diffScenarios: DiffScenario[] = [
     ],
     behaviorRows: [2, 3, 4, 5],
     pattern: 'Verschluckte Fehler',
-    explanation: 'Der Fehler von strconv.Atoi wird mit _ verworfen. Bei ungültiger Eingabe ist n einfach 0, und das Programm läuft mit Limit 0 weiter. Der neue Kommentar ist kosmetisch.',
+    explanation: 'Der Fehler von strconv.Atoi wird mit _ verworfen. Ist die Eingabe keine Zahl, ist n einfach 0, und das Programm läuft mit Limit 0 weiter. Ist die Zahl zu groß oder zu klein für int, bekommst du still den größten oder kleinsten möglichen Wert. Der neue Kommentar ist kosmetisch.',
   },
   {
     id: 'go-path-input',
@@ -281,7 +281,7 @@ export const diffScenarios: DiffScenario[] = [
     ],
     behaviorRows: [2, 4],
     pattern: 'Grenzwert geändert',
-    explanation: 'Zwei Grenzen haben sich verschoben: Wer sich genau am 1. Januar angemeldet hat, fehlt jetzt, und es kommen nur noch 10 statt 100 Zeilen zurück. ASC ist der Standard und der Kommentar kosmetisch.',
+    explanation: 'Zwei Grenzen haben sich verschoben: Ist last_login eine DATE-Spalte, fehlt jetzt, wer sich zuletzt genau am 1. Januar eingeloggt hat (bei TIMESTAMP nur Logins um exakt 00:00:00 Uhr), und es kommen nur noch 10 statt 100 Zeilen zurück. ASC ist der Standard und der Kommentar kosmetisch.',
   },
 ];
 

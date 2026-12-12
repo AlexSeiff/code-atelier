@@ -178,7 +178,7 @@ export const sessions: AgentSession[] = [
           answer: 1,
           feedback: [
             'Auch kleine Pakete bringen Wartung, Sicherheitsmeldungen und Lizenzfragen mit. Die Installation meldet bereits eine Schwachstelle.',
-            'Intl.DateTimeFormat("de-DE") liefert TT.MM.JJJJ direkt aus der Standardbibliothek.',
+            "Die Standardbibliothek reicht: Intl.DateTimeFormat('de-DE') allein liefert zwar 5.3.2024, mit { day: '2-digit', month: '2-digit', year: 'numeric' } aber genau TT.MM.JJJJ.",
             'Mehr Abhängigkeit löst kein Problem, das die Plattform schon löst.',
           ],
         },
@@ -248,7 +248,7 @@ export const sessions: AgentSession[] = [
       'Eine Begründung für jede neue Abhängigkeit, inklusive geprüfter Alternative aus der Standardbibliothek.',
       "Eine Lösung wie new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).",
       'Den Lockfile-Diff im Review ansehen statt ihn durchzuwinken.',
-      'Einen Test mit festem Datum, zum Beispiel 2024-03-05 → 05.03.2024.',
+      "Einen Test mit festem Datum, zum Beispiel new Date(2024, 2, 5) → 05.03.2024. (new Date('2024-03-05') gilt als UTC und kann je nach Zeitzone auf den Vortag fallen.)",
     ],
   },
   {

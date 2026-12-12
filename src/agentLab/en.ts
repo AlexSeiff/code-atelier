@@ -111,7 +111,7 @@ export const englishSessions: Record<string, SessionText> = {
           ],
           feedback: [
             'Small packages also bring maintenance, security advisories and licence questions. The install already reports a vulnerability.',
-            'Intl.DateTimeFormat("de-DE") produces DD.MM.YYYY straight from the standard library.',
+            "The standard library is enough: Intl.DateTimeFormat('de-DE') on its own gives 5.3.2024, but with { day: '2-digit', month: '2-digit', year: 'numeric' } it gives exactly DD.MM.YYYY.",
             'More dependency does not solve a problem the platform already solves.',
           ],
         },
@@ -160,7 +160,7 @@ export const englishSessions: Record<string, SessionText> = {
       'A reason for every new dependency, including the standard-library alternative that was checked.',
       "A solution such as new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).",
       'Review the lockfile diff instead of waving it through.',
-      'A test with a fixed date, for example 2024-03-05 → 05.03.2024.',
+      "A test with a fixed date, for example new Date(2024, 2, 5) → 05.03.2024. (new Date('2024-03-05') is parsed as UTC and can land on the previous day depending on the time zone.)",
     ],
   },
   'destructive-reset': {

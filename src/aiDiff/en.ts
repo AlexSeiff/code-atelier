@@ -24,7 +24,7 @@ export const englishScenarios: Record<string, ScenarioText> = {
   },
   'py-shadow-len': {
     title: 'Summarizing words',
-    explanation: 'The new variable is called len and hides the built-in len function. Because len is now a local variable, len(cleaned) already raises an UnboundLocalError, and map(len, …) would get a number instead of a function. result → cleaned is only a rename.',
+    explanation: 'The assignment len = len(cleaned) makes len a local variable throughout the function and hides the built-in len function. That is why this very line raises an UnboundLocalError. The return line only picks up the new names; result → cleaned and count → len are pure renames there.',
   },
   'py-password-length': {
     title: 'Password rule',
@@ -56,7 +56,7 @@ export const englishScenarios: Record<string, ScenarioText> = {
   },
   'go-ignored-error': {
     title: 'Reading a limit',
-    explanation: 'The error from strconv.Atoi is discarded with _. For invalid input n is simply 0, and the program keeps running with a limit of 0. The new comment is cosmetic.',
+    explanation: 'The error from strconv.Atoi is discarded with _. If the input is not a number, n is simply 0, and the program keeps running with a limit of 0. If the number is too large or too small for int, you quietly get the largest or smallest possible value. The new comment is cosmetic.',
   },
   'go-path-input': {
     title: 'Serving a file',
@@ -68,7 +68,7 @@ export const englishScenarios: Record<string, ScenarioText> = {
   },
   'sql-active-limit': {
     title: 'Active members',
-    explanation: 'Two limits moved: members who last logged in exactly on 1 January are now missing, and only 10 instead of 100 rows come back. ASC is the default and the comment is cosmetic.',
+    explanation: 'Two limits moved: if last_login is a DATE column, members who last logged in exactly on 1 January are now missing (with TIMESTAMP, only logins at exactly 00:00:00), and only 10 instead of 100 rows come back. ASC is the default and the comment is cosmetic.',
   },
 };
 

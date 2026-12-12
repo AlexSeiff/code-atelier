@@ -45,7 +45,8 @@ const sorted = unique.sortBy('name');
 if (sorted.isEmpty()) showEmptyState();
 render(sorted);`,
     after: `const users = await fetchUsers();
-const byEmail = new Map(users.map(user => [user.email, user]));
+const byEmail = new Map();
+for (const user of users) if (!byEmail.has(user.email)) byEmail.set(user.email, user);
 const unique = [...byEmail.values()];
 const sorted = unique.toSorted((a, b) => a.name.localeCompare(b.name));
 if (sorted.length === 0) showEmptyState();
