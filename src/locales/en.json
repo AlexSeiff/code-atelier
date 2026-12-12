@@ -248,7 +248,9 @@
           "Database evaluates the SELECT",
           "Result table"
         ]
-      }
+      },
+      "masked": "hidden until you check or skip a prediction",
+      "maskedHint": "The values stay hidden until you check a prediction below or skip it."
     },
     "playground": {
       "aria": "Interactive mini exercise",
@@ -355,18 +357,22 @@
       "state": "State",
       "loop": "Loop counter",
       "iteration": "Round i = {{i}}",
-      "phases": "Order of evaluation"
+      "phases": "Order of evaluation",
+      "round": "Round {{n}}"
     },
     "predict": {
       "question": "What does the program print?",
       "label": "Your prediction",
       "check": "Check prediction",
-      "hint": "Predict first, then try it out.",
+      "hint": "Predict first, then try it out. The result stays hidden until then.",
       "correct": "Correct — exactly right.",
       "wrong": "Not quite — take a look at the result.",
       "yours": "Your prediction",
       "actual": "Actual output",
-      "reset": "New prediction"
+      "reset": "New prediction",
+      "skip": "Skip",
+      "skipped": "Prediction skipped.",
+      "masked": "hidden until you check or skip a prediction"
     },
     "sandbox": {
       "title": "Try it yourself",
@@ -377,7 +383,7 @@
       "running": "Running …",
       "empty": "No output.",
       "timeout": "No response after 2 seconds. The run was stopped – check whether a loop never ends.",
-      "note": "Your code runs isolated in a browser sandbox, without access to this page or your data."
+      "note": "Only this box really runs code. Your code runs isolated in a browser sandbox, without access to this page or your data."
     },
     "errors": {
       "kicker": "ERROR TRAINER",

@@ -46,6 +46,8 @@ for (const [language, tracks] of Object.entries(curricula)) {
     const lessonDialog = page.getByRole('dialog');
     await expect(lessonDialog.getByRole('heading', { name: first.title })).toBeVisible();
     await expect(lessonDialog.locator('.beginner-playground')).toBeVisible();
+    // Trace values stay masked until the prediction is checked or skipped.
+    await lessonDialog.locator('.beginner-playground').getByRole('button', { name: 'Überspringen' }).click();
     const trace = lessonDialog.getByRole('region', { name: 'Programmablauf' });
     await trace.getByRole('button', { name: 'Schritt weiter' }).click();
     await expect(trace.locator('[aria-current="step"] code')).toContainText('Ada');

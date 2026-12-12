@@ -239,7 +239,7 @@ export const englishTraceScripts: Record<string, TraceScriptText> = {
       { state: 'Reading/open · Practice/done · Planning/open', caption: 'INSERT adds three rows.' },
       { state: 'Reading/open · Practice/done · Planning/open', caption: 'First the database reads FROM: every row of aufgaben.' },
       { focus: "WHERE status = 'open'", state: 'Reading/open · Planning/open', caption: 'WHERE keeps only rows whose status equals open. Practice drops out.' },
-      { state: 'titel: Reading · Planning', output: 'titel\nReading\nPlanning', caption: 'Only now does SELECT pick the column titel, even though SELECT comes first.' },
+      { state: 'titel: Reading · Planning', output: 'Reading\nPlanning', caption: 'Only now does SELECT pick the column titel, even though SELECT comes first.' },
     ],
   },
   'SQL:order-results': {

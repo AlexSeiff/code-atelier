@@ -248,7 +248,9 @@
           "Datenbank wertet SELECT aus",
           "Ergebnistabelle"
         ]
-      }
+      },
+      "masked": "verdeckt, bis du eine Vorhersage prüfst oder überspringst",
+      "maskedHint": "Die Werte bleiben verdeckt, bis du unten eine Vorhersage prüfst oder sie überspringst."
     },
     "playground": {
       "aria": "Interaktive Mini-Übung",
@@ -355,18 +357,22 @@
       "state": "Zustand",
       "loop": "Schleifenzähler",
       "iteration": "Durchlauf i = {{i}}",
-      "phases": "Reihenfolge der Auswertung"
+      "phases": "Reihenfolge der Auswertung",
+      "round": "Durchlauf {{n}}"
     },
     "predict": {
       "question": "Was gibt das Programm aus?",
       "label": "Deine Vorhersage",
       "check": "Vorhersage prüfen",
-      "hint": "Erst vorhersagen, dann ausprobieren.",
+      "hint": "Erst vorhersagen, dann ausprobieren. Das Ergebnis bleibt bis dahin verdeckt.",
       "correct": "Richtig — genau so.",
       "wrong": "Nicht ganz — schau dir das Ergebnis an.",
       "yours": "Deine Vorhersage",
       "actual": "Tatsächliche Ausgabe",
-      "reset": "Neue Vorhersage"
+      "reset": "Neue Vorhersage",
+      "skip": "Überspringen",
+      "skipped": "Vorhersage übersprungen.",
+      "masked": "verdeckt, bis du eine Vorhersage prüfst oder überspringst"
     },
     "sandbox": {
       "title": "Selbst ausprobieren",
@@ -377,7 +383,7 @@
       "running": "Läuft …",
       "empty": "Keine Ausgabe.",
       "timeout": "Nach 2 Sekunden kam keine Rückmeldung. Der Lauf wurde abgebrochen – prüfe, ob eine Schleife endlos läuft.",
-      "note": "Dein Code läuft isoliert in einer Sandbox im Browser, ohne Zugriff auf diese Seite oder deine Daten."
+      "note": "Nur dieser Kasten führt Code wirklich aus. Dein Code läuft isoliert in einer Sandbox im Browser, ohne Zugriff auf diese Seite oder deine Daten."
     },
     "errors": {
       "kicker": "FEHLER-TRAINER",

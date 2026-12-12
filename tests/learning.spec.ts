@@ -118,6 +118,8 @@ test('lesson treats code edits as optional while keeping the language editor ava
 test('variable mini-lesson updates its value and visible output', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  // The first lesson asks for a prediction; skipping it reveals the result values.
+  await page.locator('.beginner-playground').getByRole('button', { name: 'Überspringen' }).click();
   await page.getByRole('textbox', { name: 'Wert für name' }).fill('Mina');
   await expect(page.locator('.value-row')).toContainText('Mina');
   await expect(page.locator('.lab-output-value')).toHaveText('Mina');
@@ -156,6 +158,7 @@ test('SQL value lesson shows a result row that responds to input', async ({ page
   await page.goto('/');
   await page.getByLabel('Programmiersprache wählen', { exact: true }).selectOption('SQL');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  await page.locator('.beginner-playground').getByRole('button', { name: 'Überspringen' }).click();
   await page.getByRole('textbox', { name: 'Textwert' }).fill('Grace');
   await expect(page.locator('.result-table tbody tr')).toContainText('Grace');
   await expect(page.locator('.beginner-playground')).toContainText('Vorschau zum Nachvollziehen');

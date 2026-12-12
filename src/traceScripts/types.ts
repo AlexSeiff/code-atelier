@@ -7,10 +7,12 @@ export type TraceStep = {
   skip?: number[];
   /** Short state line: variables, condition result or current rows. */
   state: string;
-  /** Everything printed so far; lines separated by \n. */
+  /** Everything printed so far; lines separated by \n. Steps without it keep the previous output. */
   output?: string;
-  /** Visible loop counter i = 0, 1, 2 … */
+  /** Index loops only (the code really has i): shown as i = 0, 1, 2 … */
   iteration?: number;
+  /** For-each loops without an index variable: 1-based round number. */
+  round?: number;
   /** SQL evaluation phase (FROM, WHERE, SELECT, ORDER BY, LIMIT). */
   phase?: string;
   caption: string;
