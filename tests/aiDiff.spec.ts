@@ -63,6 +63,60 @@ test('the parser pairs changes, keeps pure insertions and deletions, and tolerat
   expect(hashText('a\r\nb\n')).toBe(hashText('a\nb'));
 });
 
+test('too-high hunk counts do not swallow the next file header', () => {
+  const diff = [
+    'diff --git a/a.js b/a.js',
+    '--- a/a.js',
+    '+++ b/a.js',
+    '@@ -1,5 +1,5 @@',
+    '-old()',
+    '+next()',
+    '--- a/b.js',
+    '+++ b/b.js',
+    '@@ -1 +1 @@',
+    '-x',
+    '+y',
+  ].join('\n');
+  const files = parseUnifiedDiff(diff);
+  expect(files.map(file => file.newPath)).toEqual(['a.js', 'b.js']);
+  expect(files[0].hunks[0].rows.map(item => [item.original, item.changed])).toEqual([['old()', 'next()']]);
+  expect(files[1].hunks[0].rows.map(item => [item.original, item.changed])).toEqual([['x', 'y']]);
+});
+
+test('removed and added lines that look like a file header stay rows when the counts need them', () => {
+  const diff = '--- a/q.sql\n+++ b/q.sql\n@@ -1,2 +1,2 @@\n SELECT 1;\n--- old\n+++ new\n@@ -9 +9 @@\n-a\n+b\n';
+  const [file] = parseUnifiedDiff(diff);
+  expect(file.hunks).toHaveLength(2);
+  expect(file.hunks[0].rows.map(item => [item.original, item.changed])).toEqual([['SELECT 1;', 'SELECT 1;'], ['-- old', '++ new']]);
+});
+
+test('text after a complete hunk is ignored, even when it starts with - or +', () => {
+  const diff = [
+    'diff --git a/my file.py b/my file.py',
+    'index 1111111..2222222 100644',
+    '--- a/my file.py\t2026-01-01',
+    '+++ b/my file.py\t2026-01-02',
+    '@@ -1,2 +1,2 @@',
+    ' a = 1',
+    '-b = 2',
+    '+b = 3',
+    '\\ No newline at end of file',
+    '',
+    'Notizen:',
+    '- bullet',
+    '+ plus',
+    '  eingerückt',
+  ].join('\r\n');
+  const [file, ...rest] = parseUnifiedDiff(diff);
+  expect(rest).toEqual([]);
+  expect(file.newPath).toBe('my file.py');
+  expect(file.hunks[0].rows.map(item => [item.original, item.changed])).toEqual([['a = 1', 'a = 1'], ['b = 2', 'b = 3']]);
+
+  const created = parseUnifiedDiff('--- /dev/null\n+++ b/new.ts\n@@ -0,0 +1 @@\n+export {};\n- trailing\n');
+  expect(created[0]).toMatchObject({ oldPath: '/dev/null', newPath: 'new.ts' });
+  expect(created[0].hunks[0].rows).toEqual([{ original: null, changed: 'export {};', oldLine: null, newLine: 1 }]);
+});
+
 test('marking exactly the behaviour rows succeeds and names the pattern', async ({ page }) => {
   await openReviewer(page);
   await expect(page.getByRole('heading', { name: 'Mengenrabatt' })).toBeVisible();
@@ -115,7 +169,7 @@ test('an own diff with a pure insertion renders and checklist answers survive a 
   await page.reload();
   await page.getByRole('button', { name: 'Diff-Betrachter' }).click();
   await page.getByRole('button', { name: 'Eigenen Diff prüfen' }).click();
-  await page.getByLabel('Unified Diff einfügen').fill(diff);
+  await expect(page.getByLabel('Unified Diff einfügen')).toHaveValue(diff);
   await expect(page.getByLabel('Welche Randfälle fehlen?')).toHaveValue('Was passiert, wenn load_default() scheitert?');
   await expect(page.getByLabel('Welcher Test würde den Fehler finden?')).toHaveValue('');
 });

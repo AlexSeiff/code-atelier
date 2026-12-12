@@ -28,8 +28,10 @@ function cleanPath(raw: string) {
  * A run of removed lines followed by added lines is paired line by line;
  * leftovers become pure deletion or insertion rows. Line counts from the
  * hunk header decide where a hunk ends, so a removed line such as
- * "-- comment" is not mistaken for a file header. Handwritten diffs with
- * wrong counts are tolerated.
+ * "-- comment" is not mistaken for a file header, and text after a
+ * complete hunk is ignored. When the counts are too high, a following
+ * "--- / +++ / @@" file header still starts the next file; lines beyond
+ * counts that are too low are dropped.
  */
 export function parseUnifiedDiff(text: string): ParsedFile[] {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
@@ -65,7 +67,11 @@ export function parseUnifiedDiff(text: string): ParsedFile[] {
     const line = lines[i];
     const header = hunkHeader.exec(line);
     const countsDone = oldLeft <= 0 && newLeft <= 0;
-    const fileHeader = line.startsWith('--- ') && lines[i + 1]?.startsWith('+++ ');
+    const headerPair = line.startsWith('--- ') && lines[i + 1]?.startsWith('+++ ');
+    // Inside a hunk, "--- x" + "+++ y" + "@@" is the next file's header unless the two lines
+    // would use up the counts exactly (a removed "-- comment" and an added "++ x" closing the hunk).
+    const fileHeader = headerPair && (countsDone || !hunk ||
+      (hunkHeader.test(lines[i + 2] ?? '') && !(oldLeft === 1 && newLeft === 1)));
 
     if (line.startsWith('diff --git ')) {
       const match = /^diff --git a\/(.+) b\/(.+)$/.exec(line);
@@ -84,7 +90,7 @@ export function parseUnifiedDiff(text: string): ParsedFile[] {
       newLeft = header[4] === undefined ? 1 : Number(header[4]);
       continue;
     }
-    if (fileHeader && (countsDone || !hunk)) {
+    if (fileHeader) {
       flush();
       // "diff --git" already opened this file; plain "diff -u" output starts here.
       if (!file || file.hunks.length) file = newFile();
@@ -96,6 +102,12 @@ export function parseUnifiedDiff(text: string): ParsedFile[] {
     }
     if (!hunk) continue;
     if (line.startsWith('\\')) continue; // "\ No newline at end of file"
+    if (countsDone) {
+      // The hunk is complete: anything else, even "- bullet" prose, is trailing text.
+      flush();
+      hunk = null;
+      continue;
+    }
 
     const marker = line[0];
     const content = line.slice(1);
@@ -108,14 +120,10 @@ export function parseUnifiedDiff(text: string): ParsedFile[] {
       newLeft--;
     } else if (marker === ' ' || line === '') {
       // Some editors strip the single space from empty context lines.
-      if (line === '' && countsDone) continue;
       flush();
       hunk.rows.push({ original: content, changed: content, oldLine: oldLine++, newLine: newLine++ });
       oldLeft--;
       newLeft--;
-    } else if (countsDone) {
-      flush();
-      hunk = null; // Trailing text such as "index …" or prose ends the hunk.
     }
   }
   flush();

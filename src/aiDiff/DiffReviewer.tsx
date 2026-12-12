@@ -2,22 +2,37 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { highlightCode } from '../CodeBlock';
 import { languageNames as languages } from '../languages';
-import { parseEntries, readStored, updateEntry } from '../storage';
+import { isString, parseEntries, readStored, updateEntry, useStorageSync, type Read } from '../storage';
 import { useDiffScenarios } from './en';
-import { hashText, parseUnifiedDiff, type ParsedRow } from './parseDiff';
+import { parseUnifiedDiff, type ParsedRow } from './parseDiff';
 import { gradeScenario, isChangedRow, type DiffPattern, type DiffRow } from './scenarios';
 import './ai-diff.css';
 
 const questionKeys = ['behavior', 'assumptions', 'edgeCases', 'test'] as const;
 type QuestionKey = (typeof questionKeys)[number];
-type DiffNotes = Record<string, Partial<Record<QuestionKey, string>>>;
-const notesKey = 'atelier-diff-notes';
+type Answers = Partial<Record<QuestionKey, string>>;
+interface Draft { diff: string; answers: Answers; updatedAt?: number }
+/**
+ * The one own review in progress. The older 'atelier-diff-notes' (answers keyed by a hash of the
+ * diff) is no longer written but left in storage untouched.
+ */
+const draftKey = 'atelier-diff-review';
+const draftFields = ['diff', 'answers', 'updatedAt'] as const;
 
-const isAnswers = (value: unknown): value is DiffNotes[string] =>
-  value !== null && typeof value === 'object' && !Array.isArray(value) &&
-  Object.values(value).every(text => typeof text === 'string');
-// Keeps the readable diffs when one entry is damaged.
-const parseDiffNotes = (raw: string | null) => parseEntries(raw, isAnswers);
+// Keeps every readable field when another one is damaged.
+function parseDraft(raw: string | null): Read<Draft> {
+  const fields = parseEntries(raw, (value): value is unknown => value !== undefined);
+  const { diff, answers, updatedAt } = fields.value;
+  const readAnswers = parseEntries(answers === undefined ? null : JSON.stringify(answers), isString);
+  return {
+    value: {
+      diff: isString(diff) ? diff : '',
+      answers: Object.fromEntries(Object.entries(readAnswers.value).filter(([key]) => (questionKeys as readonly string[]).includes(key))),
+      updatedAt: typeof updatedAt === 'number' ? updatedAt : undefined,
+    },
+    error: fields.error || readAnswers.error || (diff !== undefined && !isString(diff)),
+  };
+}
 
 const extensions: Record<string, string> = {
   js: 'JavaScript', jsx: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', tsx: 'TypeScript',
@@ -151,19 +166,34 @@ function Exercises({ language }: { language: string }) {
 
 function OwnDiff({ language }: { language: string }) {
   const { t } = useTranslation();
-  const [text, setText] = useState('');
-  const [initial] = useState(() => readStored(notesKey, parseDiffNotes));
-  const [notes, setNotes] = useState<DiffNotes>(initial.value);
+  const [initial] = useState(() => readStored(draftKey, parseDraft));
+  const [draft, setDraft] = useState<Draft>(initial.value);
   const [storageError, setStorageError] = useState(initial.error);
+  const { diff: text, answers } = draft;
   const files = useMemo(() => parseUnifiedDiff(text), [text]);
-  const hash = useMemo(() => hashText(text), [text]);
   const inputId = useId();
-  const answers = notes[hash] ?? {};
+  const started = Boolean(text || Object.values(answers).some(Boolean));
 
-  function answer(key: QuestionKey, value: string) {
-    const saved = updateEntry(notesKey, [hash, key], value, parseDiffNotes);
-    setNotes(saved.value ?? { ...notes, [hash]: { ...answers, [key]: value } });
+  useStorageSync([draftKey], () => setDraft(readStored(draftKey, parseDraft).value));
+
+  // Each field is written on its own, so another tab's edits to the other fields survive.
+  function write(path: string[], value: unknown, local: Draft) {
+    let saved = updateEntry(draftKey, path, value, parseDraft);
+    if (saved.ok) saved = updateEntry(draftKey, ['updatedAt'], Date.now(), parseDraft);
+    setDraft(saved.value ?? local);
     setStorageError(!saved.ok);
+  }
+
+  const setText = (diff: string) => write(['diff'], diff, { ...draft, diff });
+  const answer = (key: QuestionKey, value: string) =>
+    write(['answers', key], value, { ...draft, answers: { ...answers, [key]: value } });
+
+  function startOver() {
+    if (!window.confirm(t('app.diff.own.startOverConfirm'))) return;
+    let ok = true;
+    for (const field of draftFields) ok = updateEntry(draftKey, [field], undefined, parseDraft).ok && ok;
+    setDraft({ diff: '', answers: {} });
+    setStorageError(!ok);
   }
 
   const question = (key: QuestionKey) =>
@@ -179,7 +209,9 @@ function OwnDiff({ language }: { language: string }) {
     <div className="lab-actions">
       <button className="outline-button" onClick={() => setText(exampleDiff)}>{t('app.diff.own.example')}</button>
       <button className="outline-button" disabled={!text} onClick={() => setText('')}>{t('app.diff.own.clear')}</button>
+      <button className="outline-button diff-start-over" disabled={!started} onClick={startOver}>{t('app.diff.own.startOver')}</button>
     </div>
+    {storageError && <p className="storage-warning" role="alert">{t('app.diff.own.storageError')}</p>}
     {text.trim() && !files.length && <p className="storage-warning" role="status">{t('app.diff.own.empty')}</p>}
     {files.map((file, f) => {
       const fileLanguage = languageOfPath(file.newPath === '/dev/null' ? file.oldPath : file.newPath, language);
@@ -200,7 +232,6 @@ function OwnDiff({ language }: { language: string }) {
     {files.length > 0 && <section className="diff-checklist" aria-labelledby={`${inputId}-checklist`}>
       <h2 id={`${inputId}-checklist`}>{t('app.diff.own.checklist')}</h2>
       <p className="diff-hint">{t('app.diff.own.checklistLead')}</p>
-      {storageError && <p className="storage-warning" role="alert">{t('app.diff.own.storageError')}</p>}
       {questionKeys.map(key => <label key={key} className="diff-question">
         <span>{question(key)}</span>
         <textarea value={answers[key] ?? ''} onChange={event => answer(key, event.target.value)} />
