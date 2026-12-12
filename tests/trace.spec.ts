@@ -150,8 +150,9 @@ test('JavaScript sandbox runs the snippet in an isolated frame and prints consol
   await page.getByRole('button', { name: 'Ausführen' }).click();
   await expect(output).toContainText('Summe 3');
   await expect(output).toContainText('[1,2]');
-  // The frame has an opaque origin, so this page's storage is out of reach.
-  await expect(output.locator('.js-sandbox-error')).toContainText('SecurityError');
+  // The code runs in a worker of an opaque-origin frame, so this page's storage is out of reach.
+  await expect(output.locator('.js-sandbox-error')).toContainText('ReferenceError');
+  await expect(output.locator('.js-sandbox-error')).toContainText('ohne Webseite');
 
   await page.getByRole('button', { name: 'Code zurücksetzen' }).click();
   await expect(editor).toHaveValue(curricula.JavaScript[0].lessons[0].code);
@@ -174,7 +175,7 @@ test('the sandbox frame is created with allow-scripts only', async ({ page }) =>
 });
 
 test('an endless loop in the sandbox times out and the frame is removed', async ({ page }) => {
-  // Relies on the browser running sandboxed frames out of process (Edge/Chromium desktop do).
+  // The loop runs in a worker, so the page's timeout fires in every browser.
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
   await page.locator('.js-sandbox summary').click();
