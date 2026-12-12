@@ -40,6 +40,16 @@ npm run i18n:check
 
 Die Übungen trainieren Lesen, Nachvollziehen, Vorhersagen und Prüfen von Codeänderungen. Die CodeMirror-Editoren bleiben für Codebeispiele, Notizen und kleine freiwillige Änderungen verfügbar; SQL erhält SQLite-Schemavervollständigung. Entwürfe und Lernfortschritt bleiben im Browser. Der Browser führt den Lerncode nicht aus; für den lokalen Lauf sind die jeweilige Sprache und deren Werkzeuge erforderlich.
 
+## Git-Hooks
+
+Die i18n-Prüfung läuft nicht mehr in GitHub Actions, sondern als Pre-Commit-Hook über [husky](https://typicode.github.io/husky/). `npm install` richtet den Hook automatisch ein (`prepare` → `scripts/setup-hooks.mjs`). Nach einem frischen Klon oder wenn der Hook fehlt, reicht:
+
+```sh
+npm run hooks:setup
+```
+
+Der Hook liegt in `.husky/pre-commit` und ruft `npm run i18n:check` auf; ein fehlgeschlagener Lauf bricht den Commit ab. Umgehen lässt er sich mit `git commit --no-verify`.
+
 ## Veröffentlichen
 
 ```sh
