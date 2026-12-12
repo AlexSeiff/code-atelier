@@ -1,1 +1,0 @@
-import{t as e}from"./LanguageEditor-BwbbA7By.js";import{t}from"./index-DhxdYhyc.js";var n=t();function r(t){return(0,n.jsx)(e,{...t})}export{r as NotesEditor};

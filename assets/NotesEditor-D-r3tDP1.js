@@ -1,0 +1,1 @@
+import{t as e}from"./LanguageEditor-DeZgBrw1.js";import{t}from"./index-CmYyKDtC.js";var n=t();function r(t){return(0,n.jsx)(e,{...t,label:`Code lesen und Notizen festhalten`})}export{r as NotesEditor};
