@@ -1,1 +1,0 @@
-import{t as e}from"./LanguageEditor-MzpdmbNt.js";import{t}from"./index-s1-7UImt.js";var n=t();function r(t){return(0,n.jsx)(e,{...t,label:`Code lesen und Notizen festhalten`})}export{r as NotesEditor};
