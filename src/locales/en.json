@@ -46,9 +46,7 @@
       "de": "Deutsch",
       "en": "English",
       "loadError": "The English lesson texts could not be loaded, so lessons stay in German. Check your connection and try again. If that doesn't help, reload the page – a new version is probably available.",
-      "retry": "Try again",
-      "sidebar": "sidebar",
-      "topbar": "top bar"
+      "retry": "Try again"
     },
     "storage": {
       "readError": "Saved data could not be read or written. Changes may be lost when you reload the page.",

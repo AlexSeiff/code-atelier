@@ -228,7 +228,6 @@ export default function App() {
           {language.name === item.name && <span className="active-dot" />}
         </button>)}</div>
       <div className="sidebar-bottom">
-        <LocaleSwitch label={t('app.locale.sidebar')} />
         <div className="streak-card"><span className="streak-number">{ready ? t('app.sidebar.progress', { done: totalDone, total: totalLessons, language: language.name }) : loadingLabel}</span></div>
       </div>
     </aside>
@@ -238,7 +237,7 @@ export default function App() {
         <div className="breadcrumbs"><span>{t('app.breadcrumb.area')}</span><span>/</span><strong>{activeNavLabel}</strong></div>
         <div className="topbar-actions">
           <label className="search-box"><span>⌕</span><input ref={searchInput} aria-label={t('app.search.aria')} placeholder={t('app.search.placeholder')} value={search} onChange={event => setSearch(event.target.value)} /><kbd>{t('app.search.shortcut', { modifier: shortcutModifier })}</kbd></label>
-          <LocaleSwitch label={t('app.locale.topbar')} />
+          <LocaleSwitch />
           <select aria-label={t('app.language.aria')} value={languageSwitch?.language ?? language.name} onChange={event => chooseLanguage(event.target.value)}>{languages.map(item => <option key={item.name}>{item.name}</option>)}</select>
         </div>
       </header>

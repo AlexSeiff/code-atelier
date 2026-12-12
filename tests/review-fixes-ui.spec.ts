@@ -101,11 +101,11 @@ test('unparseable notes are kept as a backup before the next note replaces them'
   await expect.poll(() => page.evaluate(() => localStorage.getItem('atelier-notes-unreadable'))).toBe('{kaputt');
 });
 
-for (const width of [375, 390]) {
-  test(`mobile ${width}px shows a usable locale switch without horizontal overflow`, async ({ page }) => {
+for (const width of [375, 390, 768, 900, 1366]) {
+  test(`${width}px shows exactly one usable locale switch without horizontal overflow`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    await expect(page.locator('.sidebar .locale-switch')).toBeHidden();
+    await expect(page.locator('.locale-switch')).toHaveCount(1);
     const toggle = page.locator('.topbar .locale-switch');
     await expect(toggle).toBeVisible();
     for (const name of ['Deutsch', 'English']) {

@@ -9,7 +9,8 @@ test('starts in German for German browsers and switches the interface to English
   await page.goto('/');
   await expect(page).toHaveTitle('Code Atelier — KI-Code verstehen');
   await expect(page.getByRole('button', { name: 'Erste Lektion starten' })).toBeVisible();
-  await expect(page.getByRole('group', { name: /Sprache der Oberfläche/ })).toHaveCount(2);
+  await expect(page.getByRole('group', { name: 'Sprache der Oberfläche' })).toHaveCount(1);
+  await expect(page.locator('.sidebar .locale-switch')).toHaveCount(0);
 
   await page.locator('.topbar .locale-switch').getByRole('button', { name: 'English' }).click();
   await expect(page).toHaveTitle('Code Atelier — Understand AI-generated code');
@@ -28,7 +29,7 @@ test('shows the English interface to English browsers and remembers an explicit 
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Start the first lesson' })).toBeVisible();
-  await page.locator('.sidebar .locale-switch').getByRole('button', { name: 'Deutsch' }).click();
+  await page.locator('.topbar .locale-switch').getByRole('button', { name: 'Deutsch' }).click();
   await expect(page.getByRole('button', { name: 'Erste Lektion starten' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Erste Lektion starten' })).toBeVisible();

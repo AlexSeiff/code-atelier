@@ -46,9 +46,7 @@
       "de": "Deutsch",
       "en": "English",
       "loadError": "Die englischen Lektionstexte konnten nicht geladen werden, deshalb bleiben die Lektionen auf Deutsch. Prüfe deine Verbindung und versuche es erneut. Hilft das nicht, lade die Seite neu – vermutlich gibt es eine neue Version.",
-      "retry": "Erneut versuchen",
-      "sidebar": "Seitenleiste",
-      "topbar": "Kopfzeile"
+      "retry": "Erneut versuchen"
     },
     "storage": {
       "readError": "Gespeicherte Daten konnten nicht gelesen oder geschrieben werden. Änderungen gehen beim Neuladen möglicherweise verloren.",
