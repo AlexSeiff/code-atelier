@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { curricula } from './curriculum';
-import { getTraceScript, type TraceScript } from './traceScripts';
+import { getTraceScript, isRevealed, outputAt, predictionFor, usePredictionProgress, type TraceScript } from './traceScripts';
 import './program-trace.css';
 
 /**
@@ -11,13 +11,28 @@ import './program-trace.css';
  */
 export function ProgramTrace({ language, code, lessonId }: { language: string; code: string; lessonId: string }) {
   const { i18n } = useTranslation();
-  if (curricula[language]?.[0]?.lessons[0]?.id === lessonId) return <FirstLessonTrace language={language} code={code} />;
-  const script = getTraceScript(language, lessonId, i18n.resolvedLanguage ?? i18n.language);
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const [progress] = usePredictionProgress(language, lessonId);
+  // Prediction first: in lessons that ask for one, values stay hidden until it is checked or skipped.
+  const masked = predictionFor(language, lessonId, locale) !== undefined && !isRevealed(progress);
+  if (curricula[language]?.[0]?.lessons[0]?.id === lessonId) return <FirstLessonTrace language={language} code={code} masked={masked} />;
+  const script = getTraceScript(language, lessonId, locale);
   if (!script) return null;
-  return <ScriptedTrace language={language} code={code} script={script} />;
+  return <ScriptedTrace language={language} code={code} script={script} masked={masked} />;
 }
 
-function FirstLessonTrace({ language, code }: { language: string; code: string }) {
+/** Placeholder for a value the learner should predict first; screen readers hear that it is hidden, not the answer. */
+function Masked() {
+  const { t } = useTranslation();
+  return <b className="trace-masked"><span aria-hidden="true">?</span><span className="trace-sr-only">{t('app.trace.masked')}</span></b>;
+}
+
+function MaskedHint({ masked }: { masked: boolean }) {
+  const { t } = useTranslation();
+  return masked ? <p className="trace-masked-hint">{t('app.trace.maskedHint')}</p> : null;
+}
+
+function FirstLessonTrace({ language, code, masked }: { language: string; code: string; masked: boolean }) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const sql = language === 'SQL';
@@ -36,24 +51,28 @@ function FirstLessonTrace({ language, code }: { language: string; code: string }
     <div aria-live="polite">
       <p>{t('app.trace.step', { step: step + 1 })} · {captions[step]}</p>
       <div className="trace-states">
-        <div><small>{sql ? t('app.trace.selectedValue') : t('app.trace.variable')}</small><b>{step > 0 ? 'Ada' : '—'}</b></div>
+        <div><small>{sql ? t('app.trace.selectedValue') : t('app.trace.variable')}</small>{step > 0 && masked ? <Masked /> : <b>{step > 0 ? 'Ada' : '—'}</b>}</div>
         <span aria-hidden="true">→</span>
-        <div><small>{sql ? t('app.trace.resultTable') : t('app.trace.output')}</small>{sql && step === 2
-          ? <table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody></table>
-          : <b>{step === 2 ? 'Ada' : '—'}</b>}</div>
+        <div><small>{sql ? t('app.trace.resultTable') : t('app.trace.output')}</small>{step === 2 && masked
+          ? <Masked />
+          : sql && step === 2
+            ? <table><thead><tr><th>name</th></tr></thead><tbody><tr><td>Ada</td></tr></tbody></table>
+            : <b>{step === 2 ? 'Ada' : '—'}</b>}</div>
       </div>
     </div>
+    <MaskedHint masked={masked} />
     <TraceControls step={step} last={2} onStep={setStep} />
     <LanguageRoute language={language} />
   </section>;
 }
 
-function ScriptedTrace({ language, code, script }: { language: string; code: string; script: TraceScript }) {
+function ScriptedTrace({ language, code, script, masked }: { language: string; code: string; script: TraceScript; masked: boolean }) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const sql = language === 'SQL';
   const lines = code.split('\n');
   const current = script.steps[step];
+  const output = outputAt(script, step);
   return <section className="program-trace" aria-label={t('app.trace.aria')}>
     <h3>{script.title}</h3>
     {script.phases && <ol className="trace-phases" aria-label={t('app.trace2.phases')}>
@@ -67,11 +86,13 @@ function ScriptedTrace({ language, code, script }: { language: string; code: str
       <p>{t('app.trace2.step', { step: step + 1, total: script.steps.length })} · {current.caption}</p>
       <div className="trace-states">
         {current.iteration !== undefined && <div className="trace-iteration"><small>{t('app.trace2.loop')}</small><b>{t('app.trace2.iteration', { i: current.iteration })}</b></div>}
-        <div className="trace-state"><small>{t('app.trace2.state')}</small><b>{current.state}</b></div>
+        {current.round !== undefined && <div className="trace-iteration"><small>{t('app.trace2.loop')}</small><b>{t('app.trace2.round', { n: current.round })}</b></div>}
+        <div className="trace-state"><small>{t('app.trace2.state')}</small>{masked && step > 0 ? <Masked /> : <b>{current.state}</b>}</div>
         <span aria-hidden="true">→</span>
-        <div className="trace-output"><small>{sql ? t('app.trace.resultTable') : t('app.trace.output')}</small><b>{current.output ?? '—'}</b></div>
+        <div className="trace-output"><small>{sql ? t('app.trace.resultTable') : t('app.trace.output')}</small>{masked && output !== undefined ? <Masked /> : <b>{output ?? '—'}</b>}</div>
       </div>
     </div>
+    <MaskedHint masked={masked} />
     <TraceControls step={step} last={script.steps.length - 1} onStep={setStep} />
     <LanguageRoute language={language} />
   </section>;

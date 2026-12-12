@@ -138,6 +138,7 @@ test('prediction gives wrong and correct feedback without hiding the controls', 
 test('JavaScript sandbox runs the snippet in an isolated frame and prints console.log', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  await page.locator('.js-sandbox summary').click();
   const editor = page.getByRole('textbox', { name: 'Code zum Ausprobieren' });
   await expect(editor).toHaveValue(curricula.JavaScript[0].lessons[0].code);
   const output = page.locator('.js-sandbox-console pre');
@@ -166,6 +167,7 @@ test('the sandbox frame is created with allow-scripts only', async ({ page }) =>
       if (node instanceof HTMLIFrameElement) (window as unknown as { sandboxes: string[] }).sandboxes.push(node.getAttribute('sandbox') ?? '');
     }))).observe(document.body, { childList: true });
   });
+  await page.locator('.js-sandbox summary').click();
   await page.getByRole('button', { name: 'Ausführen' }).click();
   await expect(page.locator('.js-sandbox-console pre')).toHaveText('Ada');
   expect(await page.evaluate(() => (window as unknown as { sandboxes: string[] }).sandboxes)).toEqual(['allow-scripts']);
@@ -175,6 +177,7 @@ test('an endless loop in the sandbox times out and the frame is removed', async 
   // Relies on the browser running sandboxed frames out of process (Edge/Chromium desktop do).
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  await page.locator('.js-sandbox summary').click();
   await page.getByRole('textbox', { name: 'Code zum Ausprobieren' }).fill('while (true) {}');
   await page.getByRole('button', { name: 'Ausführen' }).click();
   await expect(page.locator('.js-sandbox [role="alert"]')).toContainText('2 Sekunden', { timeout: 8000 });

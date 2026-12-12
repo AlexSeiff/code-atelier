@@ -4,6 +4,13 @@ import type { TraceScript } from './types';
 
 export type { TraceScript, TraceStep } from './types';
 export { predictionFor, matchesPrediction } from './predictions';
+export { usePredictionProgress, isRevealed, type PredictionProgress } from './predictionStore';
+
+/** Output printed up to and including step `index`: steps without `output` keep the latest one. */
+export function outputAt(script: TraceScript, index: number): string | undefined {
+  for (let i = index; i >= 0; i--) if (script.steps[i]?.output !== undefined) return script.steps[i].output;
+  return undefined;
+}
 
 export const traceKey = (language: string, lessonId: string) => `${language}:${lessonId}`;
 

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Lesson } from './curriculum/types';
-import { matchesPrediction, predictionFor } from './traceScripts';
+import { isRevealed, matchesPrediction, predictionFor, usePredictionProgress, type PredictionProgress } from './traceScripts';
 
 type Member = { id: number; name: string; active: boolean; score: number; city: string | null };
 const members: Member[] = [
@@ -20,9 +20,19 @@ function TextControl({ label, value, onChange }: { label: string; value: string;
   return <label className="lab-control">{label}<input type="text" value={value} onChange={event => onChange(event.target.value)} /></label>;
 }
 
+/** True while the lesson waits for a prediction: result values are replaced by a placeholder. */
+const MaskedContext = createContext(false);
+
+/** Placeholder for a hidden value; screen readers hear that it is hidden, never the answer. */
+function MaskedValue() {
+  const { t } = useTranslation();
+  return <span className="lab-masked"><span aria-hidden="true">?</span><span className="lab-sr-only">{t('app.predict.masked')}</span></span>;
+}
+
 function Output({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
-  return <div className="lab-output" aria-live="polite"><span>{t('app.playground.output')}</span><div className="lab-output-value">{children}</div></div>;
+  const masked = useContext(MaskedContext);
+  return <div className="lab-output" aria-live="polite"><span>{t('app.playground.output')}</span><div className="lab-output-value">{masked ? <MaskedValue /> : children}</div></div>;
 }
 
 export function BeginnerPlayground({ language, lesson }: {
@@ -254,48 +264,65 @@ export function BeginnerPlayground({ language, lesson }: {
 function InteractivePanel({ title, language, lesson, children }: { title: string; language: string; lesson: Lesson; children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const accepted = predictionFor(language, lesson.id, i18n.resolvedLanguage ?? i18n.language);
-  const [checkedGuess, setCheckedGuess] = useState<string | null>(null);
-  // The controls stay visible and usable during the prediction step; they are only toned down.
-  const pending = accepted !== undefined && checkedGuess === null;
+  // Shared with ProgramTrace, which keeps its values masked until the prediction is checked or skipped.
+  const [progress, setProgress] = usePredictionProgress(language, lesson.id);
+  // The controls stay usable during the prediction step; only result values are hidden.
+  const pending = accepted !== undefined && !isRevealed(progress);
   return <section className="beginner-playground" aria-label={t('app.playground.aria')}>
     <div className="beginner-playground-head"><span>{t('app.playground.kicker')}</span><strong>{title}</strong></div>
     <div className="beginner-playground-body">
-      {accepted && <Prediction accepted={accepted} checkedGuess={checkedGuess} onCheck={setCheckedGuess} />}
-      <div className={pending ? 'predict-exercise is-pending' : 'predict-exercise'}>{children}</div>
+      {accepted && <Prediction accepted={accepted} progress={progress} onChange={setProgress} />}
+      <MaskedContext.Provider value={pending}>
+        <div className={pending ? 'predict-exercise is-pending' : 'predict-exercise'}>{children}</div>
+      </MaskedContext.Provider>
     </div>
     {language === 'JavaScript' && <JsSandbox code={lesson.code} />}
     <p>{t('app.playground.footnote')} {language === 'SQL' ? t('app.playground.footnoteSql') : t('app.playground.footnoteCode')}</p>
   </section>;
 }
 
-function Prediction({ accepted, checkedGuess, onCheck }: {
-  accepted: string[]; checkedGuess: string | null; onCheck: (guess: string | null) => void;
+function Prediction({ accepted, progress, onChange }: {
+  accepted: string[]; progress: PredictionProgress; onChange: (progress: PredictionProgress) => void;
 }) {
   const { t } = useTranslation();
   const [guess, setGuess] = useState('');
-  if (checkedGuess === null) {
-    return <form className="predict" onSubmit={event => { event.preventDefault(); if (guess.trim()) onCheck(guess); }}>
+  const reset = <div className="trace-actions"><button type="button" className="outline-button" onClick={() => { setGuess(''); onChange({ guess: null, skipped: false }); }}>{t('app.predict.reset')}</button></div>;
+  if (progress.guess === null && !progress.skipped) {
+    return <form className="predict" onSubmit={event => { event.preventDefault(); if (guess.trim()) onChange({ guess, skipped: false }); }}>
       <p className="predict-question">{t('app.predict.question')}</p>
       <label className="lab-control">{t('app.predict.label')}<input type="text" value={guess} onChange={event => setGuess(event.target.value)} /></label>
-      <div className="trace-actions"><button type="submit" className="outline-button" disabled={!guess.trim()}>{t('app.predict.check')}</button></div>
+      <div className="trace-actions predict-actions">
+        <button type="submit" className="outline-button" disabled={!guess.trim()}>{t('app.predict.check')}</button>
+        <button type="button" className="outline-button" onClick={() => onChange({ guess: null, skipped: true })}>{t('app.predict.skip')}</button>
+      </div>
       <p className="predict-hint">{t('app.predict.hint')}</p>
     </form>;
   }
-  const correct = matchesPrediction(checkedGuess, accepted);
+  if (progress.guess === null) {
+    return <div className="predict">
+      <p className="predict-question">{t('app.predict.question')}</p>
+      <p role="status" className="predict-feedback">{t('app.predict.skipped')}</p>
+      <dl className="predict-compare"><dt>{t('app.predict.actual')}</dt><dd className="predict-actual">{accepted[0]}</dd></dl>
+      {reset}
+    </div>;
+  }
+  const correct = matchesPrediction(progress.guess, accepted);
   return <div className="predict">
     <p className="predict-question">{t('app.predict.question')}</p>
     <p role="status" className={correct ? 'predict-feedback is-correct' : 'predict-feedback is-wrong'}>{correct ? t('app.predict.correct') : t('app.predict.wrong')}</p>
     <dl className="predict-compare">
-      <dt>{t('app.predict.yours')}</dt><dd>{checkedGuess}</dd>
+      <dt>{t('app.predict.yours')}</dt><dd>{progress.guess}</dd>
       <dt>{t('app.predict.actual')}</dt><dd className="predict-actual">{accepted[0]}</dd>
     </dl>
-    <div className="trace-actions"><button type="button" className="outline-button" onClick={() => { setGuess(''); onCheck(null); }}>{t('app.predict.reset')}</button></div>
+    {reset}
   </div>;
 }
 
 type SandboxLine = { kind: 'line' | 'error'; text: string };
 type SandboxStatus = 'idle' | 'running' | 'done' | 'timeout';
 const SANDBOX_TIMEOUT_MS = 2000;
+/** Quiet time after the last timer before the frame reports "done"; lets promise callbacks settle. */
+const SANDBOX_SETTLE_MS = 50;
 
 /**
  * Runs learner code without giving it access to this page.
@@ -311,7 +338,8 @@ const SANDBOX_TIMEOUT_MS = 2000;
  * - The frame reports console output via postMessage. We accept a message only if it
  *   comes from exactly that frame's window (event.source) and carries this run's id, and
  *   we render the received text as plain text.
- * - Without a completion message within SANDBOX_TIMEOUT_MS the frame is removed.
+ * - The frame reports completion once pending timers are done and promise callbacks had
+ *   SANDBOX_SETTLE_MS to settle; without it within SANDBOX_TIMEOUT_MS the frame is removed.
  */
 function JsSandbox({ code }: { code: string }) {
   const { t } = useTranslation();
@@ -357,20 +385,23 @@ function JsSandbox({ code }: { code: string }) {
     document.body.appendChild(iframe);
   }
 
-  return <div className="js-sandbox">
-    <strong className="js-sandbox-title">{t('app.sandbox.title')}</strong>
-    <textarea aria-label={t('app.sandbox.editor')} value={source} spellCheck={false} rows={Math.min(12, Math.max(3, source.split('\n').length + 1))} onChange={event => setSource(event.target.value)} />
-    <div className="trace-actions">
-      <button type="button" className="outline-button" onClick={run}>{t('app.sandbox.run')}</button>
-      <button type="button" className="outline-button" disabled={source === code} onClick={() => setSource(code)}>{t('app.sandbox.reset')}</button>
+  // Collapsed by default: the lesson already shows this snippet; running it is an optional extra.
+  return <details className="js-sandbox">
+    <summary>{t('app.sandbox.title')}</summary>
+    <div className="js-sandbox-body">
+      <p className="js-sandbox-note">{t('app.sandbox.note')}</p>
+      <textarea aria-label={t('app.sandbox.editor')} value={source} spellCheck={false} rows={Math.min(12, Math.max(3, source.split('\n').length + 1))} onChange={event => setSource(event.target.value)} />
+      <div className="trace-actions">
+        <button type="button" className="outline-button" onClick={run}>{t('app.sandbox.run')}</button>
+        <button type="button" className="outline-button" disabled={source === code} onClick={() => setSource(code)}>{t('app.sandbox.reset')}</button>
+      </div>
+      <div className="js-sandbox-console" aria-live="polite">
+        <span>{t('app.sandbox.console')}</span>
+        <pre>{lines.map((line, i) => <span key={i} className={line.kind === 'error' ? 'js-sandbox-error' : undefined}>{line.text}{'\n'}</span>)}{status === 'running' && t('app.sandbox.running')}{status === 'done' && lines.length === 0 && t('app.sandbox.empty')}</pre>
+        {status === 'timeout' && <p role="alert" className="js-sandbox-error">{t('app.sandbox.timeout')}</p>}
+      </div>
     </div>
-    <div className="js-sandbox-console" aria-live="polite">
-      <span>{t('app.sandbox.console')}</span>
-      <pre>{lines.map((line, i) => <span key={i} className={line.kind === 'error' ? 'js-sandbox-error' : undefined}>{line.text}{'\n'}</span>)}{status === 'running' && t('app.sandbox.running')}{status === 'done' && lines.length === 0 && t('app.sandbox.empty')}</pre>
-      {status === 'timeout' && <p role="alert" className="js-sandbox-error">{t('app.sandbox.timeout')}</p>}
-    </div>
-    <p className="js-sandbox-note">{t('app.sandbox.note')}</p>
-  </div>;
+  </details>;
 }
 
 /** HTML for the sandboxed frame; the learner's code only ever appears as an escaped string literal. */
@@ -385,15 +416,39 @@ function sandboxDocument(code: string, runId: string) {
     if (typeof value === 'string') return value;
     try { const json = JSON.stringify(value); return json === undefined ? String(value) : json; } catch { return String(value); }
   };
+  const describe = error => error && error.name ? error.name + ': ' + error.message : show(error);
   for (const method of ['log', 'info', 'warn', 'error', 'debug']) console[method] = (...args) => send('line', args.map(show).join(' '));
   window.addEventListener('error', event => send('error', String(event.message)));
+  window.addEventListener('unhandledrejection', event => send('error', describe(event.reason)));
+  // "done" waits until every pending timer has fired or was cleared, plus a short settle time
+  // for promise callbacks and unhandled rejections. Timers that never end hit the parent's timeout.
+  const realSetTimeout = setTimeout, realClearTimeout = clearTimeout, realSetInterval = setInterval;
+  const pending = new Set();
+  let finished = false;
+  const settle = () => realSetTimeout(() => {
+    if (!finished && pending.size === 0) { finished = true; send('done'); }
+  }, ${SANDBOX_SETTLE_MS});
+  const callable = (handler, args) => typeof handler === 'function' ? () => handler(...args) : () => (0, eval)(String(handler));
+  window.setTimeout = (handler, delay, ...args) => {
+    const run = callable(handler, args);
+    const handle = realSetTimeout(() => { pending.delete(handle); try { run(); } finally { settle(); } }, delay);
+    pending.add(handle);
+    return handle;
+  };
+  window.setInterval = (handler, delay, ...args) => {
+    const handle = realSetInterval(callable(handler, args), delay);
+    pending.add(handle);
+    return handle;
+  };
+  window.clearTimeout = window.clearInterval = handle => { pending.delete(handle); realClearTimeout(handle); settle(); };
   try { (0, eval)(${literal(code)}); }
-  catch (error) { send('error', error && error.name ? error.name + ': ' + error.message : String(error)); }
-  send('done');
+  catch (error) { send('error', describe(error)); }
+  settle();
 })();
 </script>`;
 }
 
 function ValueRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="value-row"><span>{label}</span><strong>{children}</strong></div>;
+  const masked = useContext(MaskedContext);
+  return <div className="value-row"><span>{label}</span><strong>{masked ? <MaskedValue /> : children}</strong></div>;
 }
