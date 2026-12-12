@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { curricula } from '../src/curriculum';
+import { curricula } from '../src/curriculum/all';
 import { englishCurriculum } from '../src/i18n/curriculum/en';
 
-// Dev server serves the overlay modules from source; a build emits them as their own `en-*.js` chunk.
-const overlay = /\/src\/i18n\/curriculum\/en\/|\/assets\/en-[\w-]+\.js/;
+// The dev server serves the overlay modules from source, one module per programming language.
+const overlay = /\/src\/i18n\/curriculum\/en\//;
 const german = curricula.JavaScript[0].lessons[0];
 const english = englishCurriculum.JavaScript.lessons[german.id]!;
 
@@ -29,7 +29,9 @@ test('switching to English loads the lesson texts and shows them', async ({ page
   await page.goto('/');
   await page.locator('.topbar .locale-switch').getByRole('button', { name: 'English' }).click();
   await expect(page.locator('.continue-text h3')).toHaveText(english.title);
-  expect(requests.length).toBeGreaterThan(0);
+  await page.waitForLoadState('networkidle');
+  // Only the active language's overlay, not all eight.
+  expect([...new Set(requests.map(url => new URL(url).pathname))]).toEqual(['/src/i18n/curriculum/en/javascript.ts']);
   await page.getByRole('button', { name: 'Start the first lesson' }).click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: english.title })).toBeVisible();
 });

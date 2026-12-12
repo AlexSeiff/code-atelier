@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { curricula } from '../src/curriculum';
+import { curricula } from '../src/curriculum/all';
 
 // The app follows the browser language; these specs describe the German interface.
 test.use({ locale: 'de-DE' });

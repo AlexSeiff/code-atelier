@@ -35,6 +35,12 @@
     "language": {
       "aria": "Choose a programming language"
     },
+    "curriculum": {
+      "loading": "Loading lessons …",
+      "switching": "Loading …",
+      "loadError": "The {{language}} lessons could not be loaded. Check your connection and try again.",
+      "retry": "Load again"
+    },
     "locale": {
       "aria": "Interface language",
       "de": "Deutsch",

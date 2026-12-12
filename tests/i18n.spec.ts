@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { curricula } from '../src/curriculum';
+import { curricula } from '../src/curriculum/all';
 import { englishCurriculum } from '../src/i18n/curriculum/en';
 
 // The app follows the browser language; these specs switch explicitly.

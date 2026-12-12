@@ -5,9 +5,9 @@ import { languages } from './languages';
 import { CodeBlock } from './CodeBlock';
 import { BeginnerPlayground } from './BeginnerPlayground';
 import { ProgramTrace } from './ProgramTrace';
-import { findSavedLesson, lessonKey } from './curriculum';
-import { useCurriculum } from './i18n/curriculum';
-import { loadEnglishLessons } from './i18n/englishLessons';
+import { findSavedLesson, germanCurricula, languageStorageKey, lessonKey } from './curriculum';
+import { isLanguageReady, useCurriculum, useLanguageDownload } from './i18n/curriculum';
+import { englishLessons } from './i18n/englishLessons';
 import { LocaleSwitch } from './i18n/LocaleSwitch';
 import { ErrorTrainer } from './errorTrainer/ErrorTrainer';
 import { VocabTrainer } from './vocab/VocabTrainer';
@@ -35,6 +35,8 @@ const notesKey = 'atelier-notes';
 const parseNotes = (raw: string | null) => parseEntries(raw, isString);
 const sequenceKeys = ['values', 'traces', 'conditions', 'functions', 'linking', 'changes'] as const;
 const sqlSequenceKeys = ['values', 'columns', 'tables', 'filters', 'queries', 'changes'] as const;
+/** A language the learner picked whose lessons are still downloading; `open` is [track, lesson] to open afterwards. */
+type LanguageSwitch = { language: string; open?: readonly [number, number] };
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -43,10 +45,11 @@ export default function App() {
     const notes = readStored(notesKey, parseNotes);
     let language = 'JavaScript';
     let error = completed.error || notes.error;
-    try { language = localStorage.getItem('atelier-language') || language; } catch { error = true; }
+    try { language = localStorage.getItem(languageStorageKey) || language; } catch { error = true; }
     return { completed: completed.value, notes: notes.value, language, error };
   });
   const [languageName, setLanguageName] = useState(initial.language);
+  const [languageSwitch, setLanguageSwitch] = useState<LanguageSwitch | null>(null);
   const [activeNav, setActiveNav] = useState<Page>('Overview');
   const [activeTrack, setActiveTrack] = useState(0);
   const [lessonIndex, setLessonIndex] = useState(0);
@@ -80,18 +83,25 @@ export default function App() {
     }
   };
   const activeNavLabel = navLabel(activeNav);
-  const { tracks, status: lessonTexts, localized } = useCurriculum(language.name);
-  const track = tracks[activeTrack];
-  const lesson = track.lessons[lessonIndex];
-  const currentKey = lessonKey(language.name, lesson.id);
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { tracks: loadedTracks, status: curriculumStatus, textStatus: lessonTexts, localized } = useCurriculum(language.name);
+  // Until the first curriculum has downloaded, the overview keeps its layout with placeholders.
+  const ready = loadedTracks !== undefined;
+  const tracks = loadedTracks ?? [];
+  const track = tracks.at(activeTrack);
+  const lesson = track?.lessons.at(lessonIndex);
+  const currentKey = lesson ? lessonKey(language.name, lesson.id) : '';
   const isComplete = (id: string) => completed.includes(lessonKey(language.name, id));
   const trackProgress = (index: number) => tracks[index].lessons.filter(item => isComplete(item.id)).length;
   const totalDone = tracks.reduce((sum, _, i) => sum + trackProgress(i), 0);
   const totalLessons = tracks.reduce((sum, item) => sum + item.lessons.length, 0);
-  const percentage = Math.round(totalDone / totalLessons * 100);
+  const percentage = totalLessons ? Math.round(totalDone / totalLessons * 100) : 0;
   const resumeTrack = Math.max(0, tracks.findIndex((item, i) => trackProgress(i) < item.lessons.length));
-  const resumeLesson = (index: number) => Math.max(0, tracks[index].lessons.findIndex(item => !isComplete(item.id)));
-  const nextLesson = tracks[resumeTrack].lessons[resumeLesson(resumeTrack)];
+  const resumeLesson = (index: number) => Math.max(0, tracks.at(index)?.lessons.findIndex(item => !isComplete(item.id)) ?? 0);
+  const nextLesson = tracks.at(resumeTrack)?.lessons[resumeLesson(resumeTrack)];
+  const switchStatus = useLanguageDownload(languageSwitch?.language);
+  const failedLanguage = languageSwitch && switchStatus === 'error' ? languageSwitch.language : curriculumStatus === 'error' ? language.name : undefined;
+  const loadingLabel = t('app.curriculum.loading');
   const searchResults = tracks.flatMap((item, trackIndex) => item.lessons.map((entry, index) => ({ ...entry, trackIndex, index, path: item.title })))
     .filter(result => `${result.title} ${result.path} ${result.body}`.toLocaleLowerCase(i18n.language).includes(search.trim().toLocaleLowerCase(i18n.language)));
   const savedNotes = Object.entries(notes).filter(([, text]) => text.trim());
@@ -123,11 +133,13 @@ export default function App() {
     return () => window.removeEventListener('keydown', keyboard);
   }, [lessonOpen]);
 
+  // The dialog only exists while its lesson is loaded, so it opens as a modal exactly when it appears.
+  const dialogShown = lessonOpen && lesson !== undefined;
   useEffect(() => {
-    if (!lessonOpen) return;
+    if (!dialogShown) return;
     dialog.current?.showModal();
     return () => { dialog.current?.close(); opener.current?.focus(); };
-  }, [lessonOpen]);
+  }, [dialogShown]);
 
   useEffect(() => {
     if (!notice) return;
@@ -135,11 +147,23 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  function chooseLanguage(name: string) {
+  // A switch to a language that is still downloading keeps the current lessons on screen until it is ready.
+  useEffect(() => {
+    if (languageSwitch && switchStatus === 'ready') showLanguage(languageSwitch);
+  }, [languageSwitch, switchStatus]);
+
+  function chooseLanguage(name: string, open?: LanguageSwitch['open']) {
+    if (isLanguageReady(name, locale)) showLanguage({ language: name, open });
+    else setLanguageSwitch({ language: name, open });
+  }
+
+  function showLanguage({ language: name, open }: LanguageSwitch) {
+    setLanguageSwitch(null);
     setLanguageName(name);
     setActiveTrack(0);
     setLessonIndex(0);
-    try { localStorage.setItem('atelier-language', name); } catch { setStorageError(true); }
+    try { localStorage.setItem(languageStorageKey, name); } catch { setStorageError(true); }
+    if (open) openLesson(...open);
   }
 
   function openLesson(trackIndex = resumeTrack, index = resumeLesson(trackIndex)) {
@@ -169,7 +193,7 @@ export default function App() {
   function retrySave() {
     let ok = completed.every(key => addToList(completedKey, key).ok);
     ok = Object.entries(notes).every(([key, text]) => updateEntry(notesKey, [key], text, parseNotes).ok) && ok;
-    try { localStorage.setItem('atelier-language', language.name); } catch { ok = false; }
+    try { localStorage.setItem(languageStorageKey, language.name); } catch { ok = false; }
     if (ok) {
       setCompleted(readStored(completedKey, parseList).value);
       setNotes(readStored(notesKey, parseNotes).value);
@@ -178,6 +202,7 @@ export default function App() {
   }
 
   function advance() {
+    if (!track) return;
     if (lessonIndex < track.lessons.length - 1) setLessonIndex(lessonIndex + 1);
     else if (activeTrack < tracks.length - 1) { setActiveTrack(activeTrack + 1); setLessonIndex(0); }
     else setLessonOpen(false);
@@ -197,13 +222,14 @@ export default function App() {
       </nav>
       <div className="side-label language-label">{t('app.sidebar.languages')}</div>
       <div className="language-list">{languages.map(item =>
-        <button key={item.name} className={`language-row ${language.name === item.name ? 'active' : ''}`} onClick={() => chooseLanguage(item.name)}>
+        <button key={item.name} className={`language-row ${language.name === item.name ? 'active' : ''}`} aria-busy={languageSwitch?.language === item.name && switchStatus === 'loading'} onClick={() => chooseLanguage(item.name)}>
           <span className="language-mark" style={{ '--lang-color': item.color } as React.CSSProperties}>{item.mark}</span>{item.name}
+          {languageSwitch?.language === item.name && switchStatus === 'loading' && <small className="language-loading" role="status">{t('app.curriculum.switching')}</small>}
           {language.name === item.name && <span className="active-dot" />}
         </button>)}</div>
       <div className="sidebar-bottom">
         <LocaleSwitch label={t('app.locale.sidebar')} />
-        <div className="streak-card"><span className="streak-number">{t('app.sidebar.progress', { done: totalDone, total: totalLessons, language: language.name })}</span></div>
+        <div className="streak-card"><span className="streak-number">{ready ? t('app.sidebar.progress', { done: totalDone, total: totalLessons, language: language.name }) : loadingLabel}</span></div>
       </div>
     </aside>
 
@@ -213,34 +239,35 @@ export default function App() {
         <div className="topbar-actions">
           <label className="search-box"><span>⌕</span><input ref={searchInput} aria-label={t('app.search.aria')} placeholder={t('app.search.placeholder')} value={search} onChange={event => setSearch(event.target.value)} /><kbd>{t('app.search.shortcut', { modifier: shortcutModifier })}</kbd></label>
           <LocaleSwitch label={t('app.locale.topbar')} />
-          <select aria-label={t('app.language.aria')} value={language.name} onChange={event => chooseLanguage(event.target.value)}>{languages.map(item => <option key={item.name}>{item.name}</option>)}</select>
+          <select aria-label={t('app.language.aria')} value={languageSwitch?.language ?? language.name} onChange={event => chooseLanguage(event.target.value)}>{languages.map(item => <option key={item.name}>{item.name}</option>)}</select>
         </div>
       </header>
       <div className="page-wrap">
         {storageError && <p className="storage-warning" role="alert">{t('app.storage.readError')} <button onClick={retrySave}>{t('app.storage.retry')}</button></p>}
-        {lessonTexts === 'error' && <p className="storage-warning" role="alert">{t('app.locale.loadError')} <button onClick={loadEnglishLessons}>{t('app.locale.retry')}</button></p>}
+        {failedLanguage && <p className="storage-warning" role="alert">{t('app.curriculum.loadError', { language: failedLanguage })} <button onClick={() => germanCurricula.load(failedLanguage)}>{t('app.curriculum.retry')}</button></p>}
+        {lessonTexts === 'error' && <p className="storage-warning" role="alert">{t('app.locale.loadError')} <button onClick={() => englishLessons.load(language.name)}>{t('app.locale.retry')}</button></p>}
         {search.trim() && <section className="search-results" aria-label={t('app.search.results')}><h2>{t('app.search.heading')}</h2>
-          {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>{t('app.search.empty')}</p>}
+          {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>{ready ? t('app.search.empty') : loadingLabel}</p>}
         </section>}
 
         {activeNav === 'Overview' && <>
           <section className="welcome-row">
             <div><p className="eyebrow">{t('app.overview.eyebrow')}</p><h1>{t('app.overview.title')}<br /><em>{t('app.overview.titleAccent')}</em></h1></div>
-            <div className="progress-ring" aria-label={t('app.overview.progressAria', { percentage, language: language.name })}><svg viewBox="0 0 100 100"><circle className="ring-track" cx="50" cy="50" r="42" /><circle className="ring-progress" style={{ strokeDashoffset: 264 * (1 - percentage / 100) }} cx="50" cy="50" r="42" /></svg><span><strong>{percentage}%</strong><small>{language.name}</small></span></div>
+            <div className="progress-ring" aria-busy={!ready} aria-label={ready ? t('app.overview.progressAria', { percentage, language: language.name }) : loadingLabel}><svg viewBox="0 0 100 100"><circle className="ring-track" cx="50" cy="50" r="42" /><circle className="ring-progress" style={{ strokeDashoffset: 264 * (1 - percentage / 100) }} cx="50" cy="50" r="42" /></svg><span><strong>{ready ? `${percentage}%` : '…'}</strong><small>{language.name}</small></span></div>
           </section>
           <section className="language-banner">
             <div className="banner-copy"><span className="section-kicker">{t('app.overview.kicker')}</span><h2>{language.name}</h2><p>{t(`app.languages.${language.name}`)}</p></div>
-            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('Learning paths')}>{t('app.overview.viewLessons', { count: totalLessons })}</button></div>
+            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('Learning paths')}>{ready ? t('app.overview.viewLessons', { count: totalLessons }) : loadingLabel}</button></div>
           </section>
           <div className="learning-sequence" aria-label={t('app.overview.sequenceAria')}>
             {sequence.map((item, i) => <span key={item}><small>{i + 1}</small>{item}</span>)}
           </div>
           {oldProgress && <p className="curriculum-info">{t('app.overview.legacy')}</p>}
-          <section className="continue-card">
-            <div className="continue-label">{totalDone === totalLessons ? t('app.overview.completedAll') : t('app.overview.nextStep')}</div>
-            <div className="continue-main"><div className="continue-number">{String(resumeLesson(resumeTrack) + 1).padStart(2, '0')}<span>/ {tracks[resumeTrack].lessons.length}</span></div>
-              <div className="continue-text"><h3>{nextLesson.title}</h3><p>{t('app.overview.minutes', { track: tracks[resumeTrack].title, minutes: nextLesson.minutes })}</p></div>
-              <button className="continue-button" onClick={() => openLesson()}>{totalDone ? t('app.overview.continueCta') : t('app.overview.startCta')} →</button>
+          <section className="continue-card" aria-busy={!ready}>
+            <div className="continue-label">{ready && totalDone === totalLessons ? t('app.overview.completedAll') : t('app.overview.nextStep')}</div>
+            <div className="continue-main"><div className="continue-number">{String(resumeLesson(resumeTrack) + 1).padStart(2, '0')}<span>/ {tracks.at(resumeTrack)?.lessons.length ?? '–'}</span></div>
+              <div className="continue-text"><h3>{nextLesson?.title ?? loadingLabel}</h3><p>{nextLesson ? t('app.overview.minutes', { track: tracks[resumeTrack].title, minutes: nextLesson.minutes }) : ' '}</p></div>
+              <button className="continue-button" disabled={!ready} onClick={() => openLesson()}>{totalDone ? t('app.overview.continueCta') : t('app.overview.startCta')} →</button>
             </div><div className="continue-progress"><span style={{ width: `${percentage}%` }} /></div>
           </section>
           <section className="section-block"><div className="section-heading"><h2>{t('app.overview.tracksHeading')}</h2><button className="view-link" onClick={() => setActiveNav('Learning paths')}>{t('app.overview.allLessons')}</button></div>
@@ -252,12 +279,13 @@ export default function App() {
                 <div className="track-progress"><span style={{ width: `${trackProgress(i) / item.lessons.length * 100}%` }} /></div>
               </button>)}</div>
           </section>
-          <section className="bottom-grid"><div className="daily-card"><div className="daily-icon">◉</div><div><h3>{t('app.overview.beginnerTitle')}</h3><p>{t('app.overview.beginnerText')}</p></div><button onClick={() => openLesson(0, 0)} aria-label={t('app.overview.beginnerAria')}>→</button></div>
-            <div className="ai-card"><div className="ai-mark">⌁</div><div><h3>{t('app.overview.aiTitle')}</h3><p>{t('app.overview.aiText')}</p></div><button onClick={() => openLesson(3, 2)} aria-label={t('app.overview.aiAria')}>↗</button></div></section>
+          <section className="bottom-grid"><div className="daily-card"><div className="daily-icon">◉</div><div><h3>{t('app.overview.beginnerTitle')}</h3><p>{t('app.overview.beginnerText')}</p></div><button disabled={!ready} onClick={() => openLesson(0, 0)} aria-label={t('app.overview.beginnerAria')}>→</button></div>
+            <div className="ai-card"><div className="ai-mark">⌁</div><div><h3>{t('app.overview.aiTitle')}</h3><p>{t('app.overview.aiText')}</p></div><button disabled={!ready} onClick={() => openLesson(3, 2)} aria-label={t('app.overview.aiAria')}>↗</button></div></section>
         </>}
 
         {activeNav === 'Learning paths' && <section className="alternate-page"><p className="eyebrow">{t('app.paths.eyebrow', { language: language.name.toUpperCase(), count: totalLessons })}</p><h1>{t('app.paths.title')}</h1>
           <p className="alternate-lead">{t('app.paths.lead')}</p>
+          {!ready && curriculumStatus !== 'error' && <p role="status">{loadingLabel}</p>}
           <div className="path-list">{tracks.map((item, i) => <article className="path-row" key={item.id}>
             <div className={`track-symbol symbol-${i}`}>{item.icon}</div>
             <div className="path-detail"><span className="track-level">{item.level}</span><h2>{item.title}</h2><p>{item.description}</p>
@@ -274,16 +302,16 @@ export default function App() {
         {activeNav === 'My notes' && <section className="alternate-page"><h1>{t('app.notes.title')}</h1>
           {savedNotes.length ? savedNotes.map(([key, text]) => {
             const entry = findSavedLesson(key);
-            return <article className="note-card" key={key}><h2>{entry ? `${entry.language} · ${entry.lesson.title}` : t('app.notes.legacy', { language: key.split(':')[0] })}</h2><p>{text}</p>
-              {entry && <button className="outline-button" onClick={() => { chooseLanguage(entry.language); openLesson(entry.trackIndex, entry.index); }}>{t('app.notes.edit')}</button>}</article>;
-          }) : <div className="notes-empty"><h2>{t('app.notes.emptyTitle')}</h2><button className="outline-button" onClick={() => openLesson()}>{t('app.notes.emptyCta')}</button></div>}
+            return <article className="note-card" key={key}><h2>{entry ? `${entry.language} · ${locale === 'en' ? entry.englishTitle : entry.title}` : t('app.notes.legacy', { language: key.split(':')[0] })}</h2><p>{text}</p>
+              {entry && <button className="outline-button" onClick={() => chooseLanguage(entry.language, [entry.trackIndex, entry.index])}>{t('app.notes.edit')}</button>}</article>;
+          }) : <div className="notes-empty"><h2>{t('app.notes.emptyTitle')}</h2><button className="outline-button" disabled={!ready} onClick={() => openLesson()}>{t('app.notes.emptyCta')}</button></div>}
         </section>}
         <footer className="page-footer"><span>{t('app.footer.tagline')}</span><button aria-expanded={curriculumOpen} onClick={() => setCurriculumOpen(!curriculumOpen)}>{t('app.footer.how')}</button></footer>
         {curriculumOpen && <p className="curriculum-info">{t('app.footer.howText')}</p>}
       </div>
     </main>
 
-    {lessonOpen && <dialog ref={dialog} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
+    {lessonOpen && track && lesson && <dialog ref={dialog} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, input, select, summary, a[href], [tabindex="0"]'));
       const first = controls[0], last = controls[controls.length - 1];
