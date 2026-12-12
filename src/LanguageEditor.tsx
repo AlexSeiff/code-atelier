@@ -33,7 +33,7 @@ const theme = EditorView.theme({
   '.cm-search input': { color: '#fff', backgroundColor: '#333', border: '1px solid #666' },
 }, { dark: true });
 
-export function LanguageEditor({ value, language, onChange, label = 'Your answer and notes' }: {
+export function LanguageEditor({ value, language, onChange, label = 'Dein Code und deine Notizen' }: {
   value: string; language: string; onChange: (value: string) => void; label?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -52,7 +52,7 @@ export function LanguageEditor({ value, language, onChange, label = 'Your answer
           indentOnInput(), bracketMatching(), closeBrackets(), autocompletion({ interactionDelay: 0 }),
           highlightActiveLine(), foldGutter(), syntaxHighlighting(colors), theme,
           EditorView.lineWrapping,
-          placeholder('Write code or notes…'),
+          placeholder('Code oder Notizen schreiben …'),
           EditorView.contentAttributes.of({ 'aria-label': label, 'aria-multiline': 'true', spellcheck: 'false' }),
           keymap.of([{ key: 'Tab', run: acceptCompletion }, ...completionKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap]),
           mode.current.of(editorConfig(language).extension()),
@@ -84,14 +84,14 @@ export function LanguageEditor({ value, language, onChange, label = 'Your answer
 
   return <section className="language-editor" aria-label={`${language} editor`}>
     <div className="editor-heading"><strong>{label}</strong><span>{editorConfig(language).file}</span></div>
-    <div className="editor-toolbar" aria-label="Editor tools">
-      <button onClick={() => command(undo)}>Undo</button>
-      <button onClick={() => command(redo)}>Redo</button>
-      <button onClick={() => command(indentMore)}>Indent</button>
-      <button onClick={() => command(indentLess)}>Outdent</button>
-      <button onClick={() => command(openSearchPanel)}>Find / replace</button>
+    <div className="editor-toolbar" aria-label="Editorwerkzeuge">
+      <button onClick={() => command(undo)}>Rückgängig</button>
+      <button onClick={() => command(redo)}>Wiederholen</button>
+      <button onClick={() => command(indentMore)}>Einrücken</button>
+      <button onClick={() => command(indentLess)}>Ausrücken</button>
+      <button onClick={() => command(openSearchPanel)}>Suchen / ersetzen</button>
     </div>
     <div ref={host} className="notes-editor-host" />
-    <p className="editor-shortcuts">Ctrl+Space: suggestions · Tab: accept suggestion, otherwise next control · Ctrl+F: find · Ctrl+Z: undo</p>
+    <p className="editor-shortcuts">Strg+Leertaste: Vorschläge · Tab: Vorschlag übernehmen · Strg+F: suchen · Strg+Z: rückgängig</p>
   </section>;
 }

@@ -27,19 +27,20 @@ export function PracticeLab({ language }: { language: string }) {
   }
 
   return <section className="alternate-page">
-    <p className="eyebrow">PRACTICE / {language.toUpperCase()}</p>
-    <h1>{language} editor</h1>
-    {error && <p className="storage-warning" role="alert">Draft could not be loaded or saved. Download a copy before leaving this page.</p>}
+    <p className="eyebrow">ÜBUNGSLABOR / {language.toUpperCase()}</p>
+    <h1>{language}-Code verstehen</h1>
+    <p className="alternate-lead">Lies und verfolge den Startcode. Nutze den Editor für Notizen oder kleine eigene Änderungen.</p>
+    {error && <p className="storage-warning" role="alert">Entwurf konnte nicht gelesen oder gespeichert werden. Lade eine Kopie herunter, bevor du die Seite verlässt.</p>}
     <div className="lab-actions">
-      <button className="primary-button" onClick={download}>Download {config.file}</button>
-      <button className="outline-button" onClick={() => setConfirmReset(true)}>Restore starter</button>
+      <button className="primary-button" onClick={download}>{config.file} herunterladen</button>
+      <button className="outline-button" onClick={() => setConfirmReset(true)}>Startcode wiederherstellen</button>
     </div>
-    {confirmReset && <div className="storage-warning">Replace the current {language} draft with its starter?
-      <button onClick={() => { update(config.starter); setConfirmReset(false); }}>Replace draft</button>
-      <button onClick={() => setConfirmReset(false)}>Keep draft</button>
+    {confirmReset && <div className="storage-warning">Deinen {language}-Entwurf durch den Startcode ersetzen?
+      <button onClick={() => { update(config.starter); setConfirmReset(false); }}>Entwurf ersetzen</button>
+      <button onClick={() => setConfirmReset(false)}>Entwurf behalten</button>
     </div>}
-    <LanguageEditor key={language} value={value} onChange={update} language={language} label={`${language} source code`} />
-    {language === 'SQL' && <aside className="schema-panel"><h2>Starter schema</h2><code>members(id INTEGER, name TEXT, active INTEGER)</code><p>The starter creates this table and inserts Ada and Grace. Run it in a fresh database.</p></aside>}
-    <details className="run-help"><summary>Run locally</summary><p>Requires the {language === 'SQL' ? 'SQLite CLI' : `${language} toolchain`}. This editor does not execute code.</p><pre>{config.command}</pre></details>
+    <LanguageEditor key={language} value={value} onChange={update} language={language} label={`${language}-Quellcode`} />
+    {language === 'SQL' && <aside className="schema-panel"><h2>Später mit Tabellen üben</h2><p>Das Startbeispiel benötigt keine Tabelle. Für die vorgeschlagenen Tabellen- und Spaltennamen kannst du dieses Schema in einer frischen Datenbank anlegen:</p><pre>CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT, active INTEGER);</pre></aside>}
+    <details className="run-help"><summary>Lokal ausführen</summary><p>Erfordert {language === 'SQL' ? 'die SQLite-Kommandozeile' : `die ${language}-Werkzeuge`}. Der Editor führt den Code nicht aus.</p><pre>{config.command}</pre></details>
   </section>;
 }

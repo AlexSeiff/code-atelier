@@ -6,36 +6,37 @@ import { sql, SQLite } from '@codemirror/lang-sql';
 import { StreamLanguage } from '@codemirror/language';
 import { csharp } from '@codemirror/legacy-modes/mode/clike';
 import { completeFromList } from '@codemirror/autocomplete';
+import { go } from '@codemirror/legacy-modes/mode/go';
 
 export const editorLanguages = {
   JavaScript: {
     file: 'main.js', command: 'node main.js',
-    starter: 'function greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconsole.log(greet("Ada"));\n',
+    starter: 'const name = "Ada";\nconsole.log(name);\n',
     extension: () => javascript(),
   },
   TypeScript: {
     file: 'main.ts', command: 'npx tsc main.ts --target es2022 && node main.js',
-    starter: 'type Member = { name: string };\n\nfunction greet(member: Member): string {\n  return `Hello, ${member.name}!`;\n}\n\nconsole.log(greet({ name: "Ada" }));\n',
+    starter: 'const name: string = "Ada";\nconsole.log(name);\n',
     extension: () => javascript({ typescript: true }),
   },
   Python: {
     file: 'main.py', command: 'python main.py',
-    starter: 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n\n\nprint(greet("Ada"))\n',
+    starter: 'name = "Ada"\nprint(name)\n',
     extension: () => python(),
   },
   Java: {
     file: 'Main.java', command: 'javac Main.java && java Main',
-    starter: 'public class Main {\n    static String greet(String name) {\n        return "Hello, " + name + "!";\n    }\n\n    public static void main(String[] args) {\n        System.out.println(greet("Ada"));\n    }\n}\n',
+    starter: '// Das Gerüst startet das Programm. Ändere zuerst nur name.\npublic class Main {\n    public static void main(String[] args) {\n        String name = "Ada";\n        System.out.println(name);\n    }\n}\n',
     extension: () => java(),
   },
   Rust: {
     file: 'main.rs', command: 'rustc main.rs -o greeting  (then run the produced executable)',
-    starter: 'fn greet(name: &str) -> String {\n    format!("Hello, {}!", name)\n}\n\nfn main() {\n    println!("{}", greet("Ada"));\n}\n',
+    starter: '// main ist das Startgerüst. Ändere zuerst nur name.\nfn main() {\n    let name = "Ada";\n    println!("{}", name);\n}\n',
     extension: () => rust(),
   },
   'C#': {
     file: 'Program.cs', command: 'dotnet new console -n Greeting; replace Greeting/Program.cs with this file; dotnet run --project Greeting',
-    starter: 'using System;\n\nclass Program\n{\n    static string Greet(string name) => $"Hello, {name}!";\n\n    static void Main()\n    {\n        Console.WriteLine(Greet("Ada"));\n    }\n}\n',
+    starter: '// Program.cs: Top-Level-Anweisungen ab C# 9 / .NET 5.\nstring name = "Ada";\nSystem.Console.WriteLine(name);\n',
     extension: () => {
       const language = StreamLanguage.define(csharp);
       return [language, language.data.of({ autocomplete: completeFromList(
@@ -44,9 +45,20 @@ export const editorLanguages = {
       ) })];
     },
   },
+  Go: {
+    file: 'main.go', command: 'go run main.go',
+    starter: '// package main und fmt sind das Startgerüst.\npackage main\n\nimport "fmt"\n\nfunc main() {\n\tname := "Ada"\n\tfmt.Println(name)\n}\n',
+    extension: () => {
+      const language = StreamLanguage.define(go);
+      return [language, language.data.of({ autocomplete: completeFromList(
+        ['package', 'import', 'func', 'var', 'const', 'type', 'struct', 'interface', 'return', 'if', 'else', 'for', 'range', 'switch', 'case', 'defer', 'go', 'chan', 'select', 'map', 'make', 'new', 'error', 'nil', 'true', 'false']
+          .map(label => ({ label, type: 'keyword' })),
+      ) })];
+    },
+  },
   SQL: {
     file: 'query.sql', command: 'sqlite3 learning.db < query.sql',
-    starter: "CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT, active INTEGER);\nINSERT INTO members (name, active) VALUES ('Ada', 1), ('Grace', 0);\n\nSELECT name\nFROM members\nWHERE active = 1;\n",
+    starter: "-- Ein einzelner Wert; noch keine Tabelle erforderlich.\nSELECT 'Ada' AS name;\n",
     extension: () => sql({ dialect: SQLite, upperCaseKeywords: true, schema: { members: ['id', 'name', 'active'] } }),
   },
 };

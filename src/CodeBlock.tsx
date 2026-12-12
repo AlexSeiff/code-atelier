@@ -7,8 +7,9 @@ import java from 'highlight.js/lib/languages/java';
 import rust from 'highlight.js/lib/languages/rust';
 import csharp from 'highlight.js/lib/languages/csharp';
 import sql from 'highlight.js/lib/languages/sql';
+import go from 'highlight.js/lib/languages/go';
 
-const grammars = { javascript, typescript, python, java, rust, csharp, sql };
+const grammars = { javascript, typescript, python, java, rust, csharp, sql, go };
 for (const [name, grammar] of Object.entries(grammars)) hljs.registerLanguage(name, grammar);
 
 export function highlightCode(code: string, language?: string) {
