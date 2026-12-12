@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CodeBlock } from '../CodeBlock';
-import { boxes, isoDate, rate, readProgress, stateOf, useDeck, writeProgress, type VocabProgress } from './leitner';
+import { boxes, isoDate, rate, readProgress, stateOf, useDeck, writeCard, type VocabProgress } from './leitner';
 import './vocab.css';
 
 const typingTarget = (element: Element | null) =>
@@ -37,11 +37,12 @@ export function VocabTrainer({ language }: { language: string }) {
 
   function answer(known: boolean) {
     if (!current || !revealed) return;
-    const next: VocabProgress = { ...progress, [language]: { ...progress[language], [current.card.id]: rate(current.state, known, today) } };
-    setProgress(next);
+    const state = rate(current.state, known, today);
+    const saved = writeCard(language, current.card.id, state);
+    setProgress(saved.value ?? { ...progress, [language]: { ...progress[language], [current.card.id]: state } });
     setRevealedId(null);
     focusAfterRating.current = true;
-    if (!writeProgress(next)) setStorageError(true);
+    if (!saved.ok) setStorageError(true);
   }
 
   useEffect(() => {

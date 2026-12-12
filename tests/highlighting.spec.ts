@@ -19,6 +19,7 @@ for (const language of ['JavaScript', 'TypeScript', 'Python', 'Java', 'Rust', 'C
 test('notes highlight inline as code is edited and treat HTML as source text', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
   await page.getByLabel('Code lesen und Notizen festhalten').fill('const message = "<img src=x onerror=alert(1)>";');
   const preview = page.locator('.cm-content');
   await expect(preview.locator('span').filter({ hasText: /^const$/ })).toBeVisible();

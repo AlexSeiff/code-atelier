@@ -84,6 +84,8 @@ test('lesson drafts stay attached to stable ids and are not overwritten by start
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).toContainText('const meinName = "Alex";');
   await page.getByRole('button', { name: 'Nächste Lektion →' }).click();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
+  await expect(page.getByLabel('Code lesen und Notizen festhalten')).toBeVisible();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).not.toContainText('meinName');
   await page.getByRole('button', { name: '← Zurück' }).click();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).toContainText('const meinName = "Alex";');

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { decks, type VocabCard } from './decks';
 import { englishVocab } from './en';
+import { readStored, updateEntry } from '../storage';
 
 export const storageKey = 'atelier-vocab';
 export const boxes = [1, 2, 3, 4, 5] as const;
@@ -51,11 +52,12 @@ export function parseProgress(raw: string | null): { value: VocabProgress; error
 }
 
 export function readProgress(): { value: VocabProgress; error: boolean } {
-  try { return parseProgress(localStorage.getItem(storageKey)); } catch { return { value: {}, error: true }; }
+  return readStored(storageKey, parseProgress);
 }
 
-export function writeProgress(progress: VocabProgress): boolean {
-  try { localStorage.setItem(storageKey, JSON.stringify(progress)); return true; } catch { return false; }
+/** Saves one card's state on top of what is stored now, so other tabs' ratings survive. */
+export function writeCard(language: string, id: string, state: CardState): { value: VocabProgress | null; ok: boolean } {
+  return updateEntry(storageKey, [language, id], state, parseProgress);
 }
 
 /** Untrained cards sit in box 1 and are due today. */

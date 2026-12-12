@@ -1,22 +1,23 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { highlightCode } from '../CodeBlock';
-import { readSaved, save } from '../storage';
+import { languageNames as languages } from '../languages';
+import { parseEntries, readStored, updateEntry } from '../storage';
 import { useDiffScenarios } from './en';
 import { hashText, parseUnifiedDiff, type ParsedRow } from './parseDiff';
 import { gradeScenario, isChangedRow, type DiffPattern, type DiffRow } from './scenarios';
 import './ai-diff.css';
 
-const languages = ['JavaScript', 'TypeScript', 'Python', 'Java', 'Rust', 'C#', 'Go', 'SQL'];
 const questionKeys = ['behavior', 'assumptions', 'edgeCases', 'test'] as const;
 type QuestionKey = (typeof questionKeys)[number];
 type DiffNotes = Record<string, Partial<Record<QuestionKey, string>>>;
 const notesKey = 'atelier-diff-notes';
 
-const isDiffNotes = (value: unknown): value is DiffNotes =>
+const isAnswers = (value: unknown): value is DiffNotes[string] =>
   value !== null && typeof value === 'object' && !Array.isArray(value) &&
-  Object.values(value).every(entry => entry !== null && typeof entry === 'object' && !Array.isArray(entry) &&
-    Object.values(entry).every(text => typeof text === 'string'));
+  Object.values(value).every(text => typeof text === 'string');
+// Keeps the readable diffs when one entry is damaged.
+const parseDiffNotes = (raw: string | null) => parseEntries(raw, isAnswers);
 
 const extensions: Record<string, string> = {
   js: 'JavaScript', jsx: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', tsx: 'TypeScript',
@@ -151,7 +152,7 @@ function Exercises({ language }: { language: string }) {
 function OwnDiff({ language }: { language: string }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const [initial] = useState(() => readSaved(notesKey, {}, isDiffNotes));
+  const [initial] = useState(() => readStored(notesKey, parseDiffNotes));
   const [notes, setNotes] = useState<DiffNotes>(initial.value);
   const [storageError, setStorageError] = useState(initial.error);
   const files = useMemo(() => parseUnifiedDiff(text), [text]);
@@ -160,9 +161,9 @@ function OwnDiff({ language }: { language: string }) {
   const answers = notes[hash] ?? {};
 
   function answer(key: QuestionKey, value: string) {
-    const next = { ...notes, [hash]: { ...answers, [key]: value } };
-    setNotes(next);
-    setStorageError(!save(notesKey, next));
+    const saved = updateEntry(notesKey, [hash, key], value, parseDiffNotes);
+    setNotes(saved.value ?? { ...notes, [hash]: { ...answers, [key]: value } });
+    setStorageError(!saved.ok);
   }
 
   const question = (key: QuestionKey) =>

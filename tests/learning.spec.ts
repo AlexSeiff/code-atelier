@@ -35,6 +35,7 @@ test('global lesson search opens the matching path and supports its shortcut', a
 test('notes are editable, saved across reload, and displayed in My notes', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
   await page.getByLabel('Code lesen und Notizen festhalten').fill('The function returns a string; console.log displays it.');
   await page.keyboard.press('Escape');
   await page.reload();
@@ -89,12 +90,15 @@ test('AI review provides a relevant diff, saved response, and reference answer',
   await page.goto('/');
   await page.getByRole('button', { name: 'KI-Code-Review-Lektion öffnen' }).click();
   await expect(page.getByRole('heading', { name: curricula.JavaScript[3].lessons[2].title })).toBeVisible();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
   await page.getByLabel('Code lesen und Notizen festhalten').fill('Age 18 is now rejected. Test the boundary.');
   await page.getByRole('button', { name: 'Beispielerklärung ansehen' }).click();
   await expect(page.locator('.reference-answer')).toContainText(curricula.JavaScript[3].lessons[2].explanation);
   await page.getByRole('button', { name: 'Nächste Lektion →' }).click();
   await expect(page.getByRole('heading', { name: curricula.JavaScript[3].lessons[3].title })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Beispielerklärung ansehen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
+  await expect(page.getByLabel('Code lesen und Notizen festhalten')).toBeVisible();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).not.toContainText('Age 18 is now rejected');
   await expect(page.locator('.reference-answer')).not.toBeVisible();
 });
@@ -103,6 +107,7 @@ test('lesson treats code edits as optional while keeping the language editor ava
   await page.goto('/');
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
   await expect(page.getByText('CODE VERSTEHEN', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
   await expect(page.getByText(/Kleine Änderungen zum Prüfen sind optional/)).toBeVisible();
   const editor = page.getByLabel('Code lesen und Notizen festhalten');
   await expect(editor).toBeVisible();
@@ -207,5 +212,6 @@ test('mobile search and language selection remain available', async ({ page }) =
   await page.getByLabel('Lektionen suchen').fill(curricula.SQL[0].lessons[0].title);
   await page.locator('.search-results button').filter({ hasText: curricula.SQL[0].lessons[0].title }).click();
   await expect(page.getByRole('dialog')).toContainText(curricula.SQL[0].lessons[0].task);
+  await page.getByRole('button', { name: 'Notizen oder Code bearbeiten' }).click();
   await expect(page.getByLabel('Code lesen und Notizen festhalten')).toBeVisible();
 });
