@@ -36,6 +36,10 @@ const states: Record<string, (page: Page) => Promise<void>> = {
   overview: page => home(page),
   paths: async page => { await home(page); await nav(page, 'Lernpfade'); await expect(page.locator('.lesson-list button').first()).toBeVisible(); },
   lab: async page => { await home(page); await nav(page, 'Übungslabor'); await expect(page.locator('.run-help')).toBeVisible(); },
+  vocabCard: async page => {
+    await home(page); await nav(page, 'Vokabeln');
+    await expect(page.getByRole('button', { name: 'Antwort zeigen' })).toBeVisible();
+  },
   vocab: async page => {
     await home(page); await nav(page, 'Vokabeln');
     await page.getByRole('button', { name: 'Antwort zeigen' }).click();
