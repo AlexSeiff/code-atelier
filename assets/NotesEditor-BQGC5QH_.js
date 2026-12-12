@@ -1,0 +1,1 @@
+import{a as e,t}from"./index-DO0jj67S.js";import{t as n}from"./LanguageEditor-BOd-Bqmi.js";var r=t();function i(t){let{t:i}=e();return(0,r.jsx)(n,{...t,label:i(`app.editor.notesLabel`)})}export{i as NotesEditor};
