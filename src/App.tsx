@@ -1,31 +1,38 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { isNotes, isStrings, readSaved, save } from './storage';
 import { CodeBlock } from './CodeBlock';
 import { BeginnerPlayground } from './BeginnerPlayground';
 import { ProgramTrace } from './ProgramTrace';
-import { curricula, findSavedLesson, lessonKey } from './curriculum';
+import { findSavedLesson, lessonKey } from './curriculum';
+import { useCurriculum } from './i18n/curriculum';
+import { LocaleSwitch } from './i18n/LocaleSwitch';
 
 const NotesEditor = lazy(() => import('./NotesEditor').then(module => ({ default: module.NotesEditor })));
 const PracticeLab = lazy(() => import('./PracticeLab').then(module => ({ default: module.PracticeLab })));
 
 const languages = [
-  { name: 'JavaScript', mark: 'JS', color: '#e9bd42', tagline: 'Mit Variablen anfangen. Schritt für Schritt das Web verstehen.' },
-  { name: 'TypeScript', mark: 'TS', color: '#528bd4', tagline: 'Werte verstehen, dann mit Typen verlässlich modellieren.' },
-  { name: 'Python', mark: 'Py', color: '#5593a6', tagline: 'Von der ersten Variable zu verständlichen Programmen.' },
-  { name: 'Java', mark: '☕', color: '#d88350', tagline: 'Erst Werte und Entscheidungen, später Klassen und die JVM.' },
-  { name: 'Rust', mark: 'Rs', color: '#bf7950', tagline: 'Klein anfangen. Ownership und sichere Systeme später erschließen.' },
-  { name: 'C#', mark: 'C#', color: '#8a72bb', tagline: 'Von einfachen Ausgaben zu strukturierten .NET-Anwendungen.' },
-  { name: 'Go', mark: 'Go', color: '#2096a6', tagline: 'Vom ersten Wert zu nebenläufigen, verlässlichen Diensten.' },
-  { name: 'SQL', mark: 'SQL', color: '#4b927d', tagline: 'Mit einzelnen Werten beginnen, dann Tabellen und Abfragen verstehen.' },
+  { name: 'JavaScript', mark: 'JS', color: '#e9bd42' },
+  { name: 'TypeScript', mark: 'TS', color: '#528bd4' },
+  { name: 'Python', mark: 'Py', color: '#5593a6' },
+  { name: 'Java', mark: '☕', color: '#d88350' },
+  { name: 'Rust', mark: 'Rs', color: '#bf7950' },
+  { name: 'C#', mark: 'C#', color: '#8a72bb' },
+  { name: 'Go', mark: 'Go', color: '#2096a6' },
+  { name: 'SQL', mark: 'SQL', color: '#4b927d' },
 ];
+// The second entry names the page; its label comes from the locale files.
 const navigation = [
-  ['◫', 'Overview', 'Übersicht'],
-  ['◎', 'Learning paths', 'Lernpfade'],
-  ['⌘', 'Practice lab', 'Übungslabor'],
-  ['▤', 'My notes', 'Meine Notizen'],
+  ['◫', 'Overview'],
+  ['◎', 'Learning paths'],
+  ['⌘', 'Practice lab'],
+  ['▤', 'My notes'],
 ] as const;
+const sequenceKeys = ['values', 'traces', 'conditions', 'functions', 'linking', 'changes'] as const;
+const sqlSequenceKeys = ['values', 'columns', 'tables', 'filters', 'queries', 'changes'] as const;
 
 export default function App() {
+  const { t, i18n } = useTranslation();
   const [initial] = useState(() => {
     const completed = readSaved('atelier-completed', [], isStrings);
     const notes = readSaved('atelier-notes', {}, isNotes);
@@ -52,8 +59,14 @@ export default function App() {
   const opener = useRef<HTMLElement | null>(null);
 
   const language = languages.find(item => item.name === languageName) ?? languages[0];
-  const activeNavLabel = navigation.find(([, key]) => key === activeNav)?.[2] ?? 'Übersicht';
-  const tracks = curricula[language.name];
+  // Literal keys keep the locale files statically checkable by x18n.
+  const navLabel = (page: string) =>
+    page === 'Overview' ? t('app.nav.overview')
+      : page === 'Learning paths' ? t('app.nav.paths')
+        : page === 'Practice lab' ? t('app.nav.lab')
+          : t('app.nav.notes');
+  const activeNavLabel = navLabel(activeNav);
+  const tracks = useCurriculum(language.name);
   const track = tracks[activeTrack];
   const lesson = track.lessons[lessonIndex];
   const currentKey = lessonKey(language.name, lesson.id);
@@ -66,9 +79,11 @@ export default function App() {
   const resumeLesson = (index: number) => Math.max(0, tracks[index].lessons.findIndex(item => !isComplete(item.id)));
   const nextLesson = tracks[resumeTrack].lessons[resumeLesson(resumeTrack)];
   const searchResults = tracks.flatMap((item, trackIndex) => item.lessons.map((entry, index) => ({ ...entry, trackIndex, index, path: item.title })))
-    .filter(result => `${result.title} ${result.path} ${result.body}`.toLocaleLowerCase('de').includes(search.trim().toLocaleLowerCase('de')));
+    .filter(result => `${result.title} ${result.path} ${result.body}`.toLocaleLowerCase(i18n.language).includes(search.trim().toLocaleLowerCase(i18n.language)));
   const savedNotes = Object.entries(notes).filter(([, text]) => text.trim());
   const oldProgress = completed.some(key => !key.includes(':v2:'));
+  const sequence = (language.name === 'SQL' ? sqlSequenceKeys : sequenceKeys).map(key => t(`app.sequence.${language.name === 'SQL' ? 'sql' : 'code'}.${key}`));
+  const shortcutModifier = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg';
 
   useEffect(() => {
     setShowAnswer(false);
@@ -122,7 +137,7 @@ export default function App() {
     const updated = completed.includes(currentKey) ? completed : [...completed, currentKey];
     setCompleted(updated);
     persist('atelier-completed', updated);
-    setNotice('Lektion abgeschlossen');
+    setNotice(t('app.lesson.completedNotice'));
   }
 
   function updateNote(text: string) {
@@ -142,131 +157,133 @@ export default function App() {
       <a className="brand" href="#" onClick={() => setActiveNav('Overview')}>
         <span className="brand-mark">&lt;/&gt;</span><span>code<span className="brand-light">atelier</span></span>
       </a>
-      <div className="side-label">DEIN LERNBEREICH</div>
-      <nav className="main-nav" aria-label="Hauptnavigation">
-        {navigation.map(([icon, key, label]) =>
-          <button key={key} aria-current={activeNav === key ? 'page' : undefined} className={`nav-item ${activeNav === key ? 'selected' : ''}`} onClick={() => setActiveNav(key)}>
-            <span className="nav-icon" aria-hidden="true">{icon}</span>{label}
+      <div className="side-label">{t('app.sidebar.area')}</div>
+      <nav className="main-nav" aria-label={t('app.nav.aria')}>
+        {navigation.map(([icon, label]) =>
+          <button key={label} aria-current={activeNav === label ? 'page' : undefined} className={`nav-item ${activeNav === label ? 'selected' : ''}`} onClick={() => setActiveNav(label)}>
+            <span className="nav-icon" aria-hidden="true">{icon}</span>{navLabel(label)}
           </button>)}
       </nav>
-      <div className="side-label language-label">PROGRAMMIERSPRACHEN</div>
+      <div className="side-label language-label">{t('app.sidebar.languages')}</div>
       <div className="language-list">{languages.map(item =>
         <button key={item.name} className={`language-row ${language.name === item.name ? 'active' : ''}`} onClick={() => chooseLanguage(item.name)}>
           <span className="language-mark" style={{ '--lang-color': item.color } as React.CSSProperties}>{item.mark}</span>{item.name}
           {language.name === item.name && <span className="active-dot" />}
         </button>)}</div>
-      <div className="sidebar-bottom"><div className="streak-card"><span className="streak-number">{totalDone} / {totalLessons} Lektionen in {language.name}</span></div></div>
+      <div className="sidebar-bottom">
+        <LocaleSwitch label={t('app.locale.sidebar')} />
+        <div className="streak-card"><span className="streak-number">{t('app.sidebar.progress', { done: totalDone, total: totalLessons, language: language.name })}</span></div>
+      </div>
     </aside>
 
     <main className="main-content">
       <header className="topbar">
-        <div className="breadcrumbs"><span>Lernbereich</span><span>/</span><strong>{activeNavLabel}</strong></div>
+        <div className="breadcrumbs"><span>{t('app.breadcrumb.area')}</span><span>/</span><strong>{activeNavLabel}</strong></div>
         <div className="topbar-actions">
-          <label className="search-box"><span>⌕</span><input ref={searchInput} aria-label="Lektionen suchen" placeholder="Lektionen suchen…" value={search} onChange={event => setSearch(event.target.value)} /><kbd>Strg K</kbd></label>
-          <select aria-label="Programmiersprache wählen" value={language.name} onChange={event => chooseLanguage(event.target.value)}>{languages.map(item => <option key={item.name}>{item.name}</option>)}</select>
+          <label className="search-box"><span>⌕</span><input ref={searchInput} aria-label={t('app.search.aria')} placeholder={t('app.search.placeholder')} value={search} onChange={event => setSearch(event.target.value)} /><kbd>{t('app.search.shortcut', { modifier: shortcutModifier })}</kbd></label>
+          <LocaleSwitch label={t('app.locale.topbar')} />
+          <select aria-label={t('app.language.aria')} value={language.name} onChange={event => chooseLanguage(event.target.value)}>{languages.map(item => <option key={item.name}>{item.name}</option>)}</select>
         </div>
       </header>
       <div className="page-wrap">
-        {storageError && <p className="storage-warning" role="alert">Gespeicherte Daten konnten nicht gelesen oder geschrieben werden. Änderungen gehen beim Neuladen möglicherweise verloren. <button onClick={() => {
+        {storageError && <p className="storage-warning" role="alert">{t('app.storage.readError')} <button onClick={() => {
           const ok = save('atelier-completed', completed) && save('atelier-notes', notes);
           let languageSaved = false;
           try { localStorage.setItem('atelier-language', language.name); languageSaved = true; } catch { /* Keep the warning. */ }
           setStorageError(!ok || !languageSaved);
-        }}>Erneut speichern</button></p>}
-        {search.trim() && <section className="search-results" aria-label="Suchergebnisse"><h2>Lektionen</h2>
-          {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>Keine passenden Lektionen</p>}
+        }}>{t('app.storage.retry')}</button></p>}
+        {search.trim() && <section className="search-results" aria-label={t('app.search.results')}><h2>{t('app.search.heading')}</h2>
+          {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>{t('app.search.empty')}</p>}
         </section>}
 
         {activeNav === 'Overview' && <>
           <section className="welcome-row">
-            <div><p className="eyebrow">SCHRITT FÜR SCHRITT</p><h1>Klein anfangen.<br /><em>Code verstehen.</em></h1></div>
-            <div className="progress-ring" aria-label={`${percentage} Prozent Fortschritt für ${language.name}`}><svg viewBox="0 0 100 100"><circle className="ring-track" cx="50" cy="50" r="42" /><circle className="ring-progress" style={{ strokeDashoffset: 264 * (1 - percentage / 100) }} cx="50" cy="50" r="42" /></svg><span><strong>{percentage}%</strong><small>{language.name}</small></span></div>
+            <div><p className="eyebrow">{t('app.overview.eyebrow')}</p><h1>{t('app.overview.title')}<br /><em>{t('app.overview.titleAccent')}</em></h1></div>
+            <div className="progress-ring" aria-label={t('app.overview.progressAria', { percentage, language: language.name })}><svg viewBox="0 0 100 100"><circle className="ring-track" cx="50" cy="50" r="42" /><circle className="ring-progress" style={{ strokeDashoffset: 264 * (1 - percentage / 100) }} cx="50" cy="50" r="42" /></svg><span><strong>{percentage}%</strong><small>{language.name}</small></span></div>
           </section>
           <section className="language-banner">
-            <div className="banner-copy"><span className="section-kicker">DEIN LERNPFAD</span><h2>{language.name}</h2><p>{language.tagline}</p></div>
-            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('Learning paths')}>{totalLessons} Lektionen ansehen ↗</button></div>
+            <div className="banner-copy"><span className="section-kicker">{t('app.overview.kicker')}</span><h2>{language.name}</h2><p>{t(`app.languages.${language.name}`)}</p></div>
+            <div className="banner-controls"><button className="text-button" onClick={() => setActiveNav('paths')}>{t('app.overview.viewLessons', { count: totalLessons })}</button></div>
           </section>
-          <div className="learning-sequence" aria-label="Lernreihenfolge">
-            {(language.name === 'SQL'
-              ? ['Werte lesen', 'Spalten verstehen', 'Tabellen verbinden', 'Ergebnisse filtern', 'Abfragen prüfen', 'Änderungen bewerten']
-              : ['Werte erkennen', 'Abläufe verfolgen', 'Bedingungen lesen', 'Funktionen verstehen', 'Code verknüpfen', 'Änderungen prüfen']).map((item, i) => <span key={item}><small>{i + 1}</small>{item}</span>)}
+          <div className="learning-sequence" aria-label={t('app.overview.sequenceAria')}>
+            {sequence.map((item, i) => <span key={item}><small>{i + 1}</small>{item}</span>)}
           </div>
-          {oldProgress && <p className="curriculum-info">Der Lernpfad wurde neu aufgebaut. Alte Notizen bleiben unter „Meine Notizen“ erhalten; frühere Abschlüsse werden nicht auf neue Inhalte übertragen.</p>}
+          {oldProgress && <p className="curriculum-info">{t('app.overview.legacy')}</p>}
           <section className="continue-card">
-            <div className="continue-label">{totalDone === totalLessons ? 'ALLES ABGESCHLOSSEN · WIEDERHOLEN' : 'DEIN NÄCHSTER SCHRITT'}</div>
+            <div className="continue-label">{totalDone === totalLessons ? t('app.overview.completedAll') : t('app.overview.nextStep')}</div>
             <div className="continue-main"><div className="continue-number">{String(resumeLesson(resumeTrack) + 1).padStart(2, '0')}<span>/ {tracks[resumeTrack].lessons.length}</span></div>
-              <div className="continue-text"><h3>{nextLesson.title}</h3><p>{tracks[resumeTrack].title} · ca. {nextLesson.minutes} Min.</p></div>
-              <button className="continue-button" onClick={() => openLesson()}>{totalDone ? 'Weiterlernen' : 'Erste Lektion starten'} →</button>
+              <div className="continue-text"><h3>{nextLesson.title}</h3><p>{t('app.overview.minutes', { track: tracks[resumeTrack].title, minutes: nextLesson.minutes })}</p></div>
+              <button className="continue-button" onClick={() => openLesson()}>{totalDone ? t('app.overview.continueCta') : t('app.overview.startCta')} →</button>
             </div><div className="continue-progress"><span style={{ width: `${percentage}%` }} /></div>
           </section>
-          <section className="section-block"><div className="section-heading"><h2>Deine Lernabschnitte</h2><button className="view-link" onClick={() => setActiveNav('Learning paths')}>Alle Lektionen ↗</button></div>
+          <section className="section-block"><div className="section-heading"><h2>{t('app.overview.tracksHeading')}</h2><button className="view-link" onClick={() => setActiveNav('paths')}>{t('app.overview.allLessons')}</button></div>
             <div className="track-grid">{tracks.map((item, i) =>
               <button className={`track-card ${i === 0 ? 'track-featured' : ''}`} key={item.id} onClick={() => openLesson(i, resumeLesson(i))}>
                 <div className="track-card-top"><span className={`track-symbol symbol-${i}`}>{item.icon}</span><span>↗</span></div>
                 <span className="track-level">{item.level}</span><h3>{item.title}</h3><p>{item.description}</p>
-                <div className="track-meta">{trackProgress(i)} / {item.lessons.length} abgeschlossen</div>
+                <div className="track-meta">{t('app.overview.trackDone', { done: trackProgress(i), total: item.lessons.length })}</div>
                 <div className="track-progress"><span style={{ width: `${trackProgress(i) / item.lessons.length * 100}%` }} /></div>
               </button>)}</div>
           </section>
-          <section className="bottom-grid"><div className="daily-card"><div className="daily-icon">◉</div><div><h3>Ohne Vorkenntnisse starten</h3><p>Lesen, nachvollziehen, selbst einschätzen.</p></div><button onClick={() => openLesson(0, 0)} aria-label="Erste Lektion öffnen">→</button></div>
-            <div className="ai-card"><div className="ai-mark">⌁</div><div><h3>KI-Änderungen nachvollziehen</h3><p>Wirkung, Annahmen und Risiken erkennen.</p></div><button onClick={() => openLesson(3, 2)} aria-label="KI-Code-Review-Lektion öffnen">↗</button></div></section>
+          <section className="bottom-grid"><div className="daily-card"><div className="daily-icon">◉</div><div><h3>{t('app.overview.beginnerTitle')}</h3><p>{t('app.overview.beginnerText')}</p></div><button onClick={() => openLesson(0, 0)} aria-label={t('app.overview.beginnerAria')}>→</button></div>
+            <div className="ai-card"><div className="ai-mark">⌁</div><div><h3>{t('app.overview.aiTitle')}</h3><p>{t('app.overview.aiText')}</p></div><button onClick={() => openLesson(3, 2)} aria-label={t('app.overview.aiAria')}>↗</button></div></section>
         </>}
 
-        {activeNav === 'Learning paths' && <section className="alternate-page"><p className="eyebrow">{language.name.toUpperCase()} · {totalLessons} LEKTIONEN</p><h1>Dein Lernpfad</h1>
-          <p className="alternate-lead">Beginne oben und arbeite in deinem Tempo. Du kannst jede Lektion auch direkt öffnen.</p>
+        {activeNav === 'Learning paths' && <section className="alternate-page"><p className="eyebrow">{t('app.paths.eyebrow', { language: language.name.toUpperCase(), count: totalLessons })}</p><h1>{t('app.paths.title')}</h1>
+          <p className="alternate-lead">{t('app.paths.lead')}</p>
           <div className="path-list">{tracks.map((item, i) => <article className="path-row" key={item.id}>
             <div className={`track-symbol symbol-${i}`}>{item.icon}</div>
             <div className="path-detail"><span className="track-level">{item.level}</span><h2>{item.title}</h2><p>{item.description}</p>
-              <ol className="lesson-list">{item.lessons.map((entry, index) => <li key={entry.id}><button onClick={() => openLesson(i, index)}><span className="lesson-list-number">{isComplete(entry.id) ? '✓' : String(index + 1).padStart(2, '0')}</span><span>{entry.title}</span><small>{entry.minutes} Min.</small></button></li>)}</ol>
+              <ol className="lesson-list">{item.lessons.map((entry, index) => <li key={entry.id}><button onClick={() => openLesson(i, index)}><span className="lesson-list-number">{isComplete(entry.id) ? '✓' : String(index + 1).padStart(2, '0')}</span><span>{entry.title}</span><small>{t('app.paths.minutes', { minutes: entry.minutes })}</small></button></li>)}</ol>
             </div>
-            <div className="path-side"><span>{trackProgress(i)} / {item.lessons.length}</span><button className="outline-button" onClick={() => openLesson(i, resumeLesson(i))}>Weiter →</button></div>
+            <div className="path-side"><span>{trackProgress(i)} / {item.lessons.length}</span><button className="outline-button" onClick={() => openLesson(i, resumeLesson(i))}>{t('app.paths.next')}</button></div>
           </article>)}</div>
         </section>}
-        {activeNav === 'Practice lab' && <Suspense fallback={<p role="status">Editor wird geladen…</p>}><PracticeLab key={language.name} language={language.name} /></Suspense>}
-        {activeNav === 'My notes' && <section className="alternate-page"><h1>Meine Notizen</h1>
+        {activeNav === 'Practice lab' && <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><PracticeLab key={language.name} language={language.name} /></Suspense>}
+        {activeNav === 'My notes' && <section className="alternate-page"><h1>{t('app.notes.title')}</h1>
           {savedNotes.length ? savedNotes.map(([key, text]) => {
             const entry = findSavedLesson(key);
-            return <article className="note-card" key={key}><h2>{entry ? `${entry.language} · ${entry.lesson.title}` : `${key.split(':')[0]} · Notiz aus dem bisherigen Lernpfad`}</h2><p>{text}</p>
-              {entry && <button className="outline-button" onClick={() => { chooseLanguage(entry.language); openLesson(entry.trackIndex, entry.index); }}>Notiz bearbeiten</button>}</article>;
-          }) : <div className="notes-empty"><h2>Noch keine Notizen</h2><button className="outline-button" onClick={() => openLesson()}>Lektion öffnen →</button></div>}
+            return <article className="note-card" key={key}><h2>{entry ? `${entry.language} · ${entry.lesson.title}` : t('app.notes.legacy', { language: key.split(':')[0] })}</h2><p>{text}</p>
+              {entry && <button className="outline-button" onClick={() => { chooseLanguage(entry.language); openLesson(entry.trackIndex, entry.index); }}>{t('app.notes.edit')}</button>}</article>;
+          }) : <div className="notes-empty"><h2>{t('app.notes.emptyTitle')}</h2><button className="outline-button" onClick={() => openLesson()}>{t('app.notes.emptyCta')}</button></div>}
         </section>}
-        <footer className="page-footer"><span>CODE ATELIER · CODE VERSTEHEN</span><button aria-expanded={curriculumOpen} onClick={() => setCurriculumOpen(!curriculumOpen)}>So lernst du mit dem Lernpfad</button></footer>
-        {curriculumOpen && <p className="curriculum-info">Lies die Erklärung, verfolge das Beispiel, beantworte die Verständnisfrage und bearbeite die Übung. Sieh dir anschließend einen möglichen Denkweg an. Der Editor folgt deiner Sprachauswahl. Code wird nicht ausgeführt oder automatisch bewertet. „Als abgeschlossen markieren“ hält deine eigene Einschätzung fest. Für berufliche Sicherheit brauchst du zusätzlich eigene Projekte und Tests.</p>}
+        <footer className="page-footer"><span>{t('app.footer.tagline')}</span><button aria-expanded={curriculumOpen} onClick={() => setCurriculumOpen(!curriculumOpen)}>{t('app.footer.how')}</button></footer>
+        {curriculumOpen && <p className="curriculum-info">{t('app.footer.howText')}</p>}
       </div>
     </main>
 
-    {lessonOpen && <dialog ref={dialog} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
+    {lessonOpen && <dialog ref={dialog} key={i18n.language} className="lesson-modal" aria-labelledby="lesson-title" onCancel={() => setLessonOpen(false)} onKeyDown={event => {
       if (event.key !== 'Tab') return;
       const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), textarea, input, select, summary, a[href], [tabindex="0"]'));
       const first = controls[0], last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }}>
-      <header className="lesson-top"><span className="lesson-breadcrumb">LERNPFAD {String(activeTrack + 1).padStart(2, '0')} / LEKTION {lessonIndex + 1} VON {track.lessons.length}</span><button className="close-button" onClick={() => setLessonOpen(false)} aria-label="Lektion schließen">×</button></header>
+      <header className="lesson-top"><span className="lesson-breadcrumb">{t('app.lesson.breadcrumb', { track: String(activeTrack + 1).padStart(2, '0'), index: lessonIndex + 1, total: track.lessons.length })}</span><button className="close-button" onClick={() => setLessonOpen(false)} aria-label={t('app.lesson.close')}>×</button></header>
       <div className="lesson-scroll">
-        {storageError && <p className="storage-warning" role="alert">Speichern fehlgeschlagen. Kopiere deine Antwort vor dem Schließen dieser Seite.</p>}
-        <div className="lesson-meta"><span className="lesson-tag">{track.level}</span><span>{language.name} · ca. {lesson.minutes} Min.</span></div>
+        {storageError && <p className="storage-warning" role="alert">{t('app.storage.lessonWriteError')}</p>}
+        <div className="lesson-meta"><span className="lesson-tag">{track.level}</span><span>{t('app.lesson.minutes', { language: language.name, minutes: lesson.minutes })}</span></div>
         <h2 id="lesson-title">{lesson.title}</h2>
         {lesson.body.split('\n\n').map((paragraph, i) => <p className="lesson-intro" key={i}>{paragraph}</p>)}
-        <div className="insight-box"><div><strong>Warum das wichtig ist</strong><p>{lesson.why}</p></div></div>
-        <div className="code-example"><div className="code-head"><span>Beispiel Schritt für Schritt lesen</span><span>{language.name}</span></div><CodeBlock code={lesson.code} language={language.name} /></div>
+        <div className="insight-box"><div><strong>{t('app.lesson.why')}</strong><p>{lesson.why}</p></div></div>
+        <div className="code-example"><div className="code-head"><span>{t('app.lesson.example')}</span><span>{language.name}</span></div><CodeBlock code={lesson.code} language={language.name} /></div>
         {lesson.codeNote && <p className="code-context">{lesson.codeNote}</p>}
         {activeTrack === 0 && lessonIndex === 0 && <ProgramTrace key={language.name} language={language.name} code={lesson.code} />}
         {activeTrack === 0 && <BeginnerPlayground key={currentKey} language={language.name} lesson={lesson} />}
-        <section className="exercise-block"><div className="exercise-label">VERSTÄNDNISFRAGE</div><h3>{lesson.question}</h3>
+        <section className="exercise-block"><div className="exercise-label">{t('app.lesson.question')}</div><h3>{lesson.question}</h3>
           <div className="answer-list">{lesson.choices.map((choice, i) => <button key={choice} aria-pressed={selectedAnswer === i} className={`answer-option ${selectedAnswer === i ? (i === lesson.answer ? 'correct' : 'incorrect') : ''}`} onClick={() => setSelectedAnswer(i)}>{choice}</button>)}</div>
-          {selectedAnswer !== null && <p role="status" className="quiz-feedback">{selectedAnswer === lesson.answer ? 'Richtig. ' : 'Noch nicht ganz. '}{lesson.feedback}</p>}
+          {selectedAnswer !== null && <p role="status" className="quiz-feedback">{selectedAnswer === lesson.answer ? t('app.lesson.correct') : t('app.lesson.incorrect')}{lesson.feedback}</p>}
         </section>
-        <div className="challenge-box"><span className="challenge-label">CODE VERSTEHEN</span><p>{lesson.task}</p></div>
-        <Suspense fallback={<p role="status">Editor wird geladen…</p>}><NotesEditor key={currentKey} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
-        <p className="note-hint">Lies den Code zuerst. Verfolge Werte und Auswirkungen oder notiere deine Erklärung. Kleine Änderungen zum Prüfen sind optional. Code wird hier nicht ausgeführt oder bewertet.</p>
-        <button className="outline-button" aria-expanded={showAnswer} onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? 'Erklärung ausblenden' : 'Beispielerklärung ansehen'}</button>
-        {showAnswer && <section className="reference-answer"><h3>Ein möglicher Denkweg</h3><CodeBlock code={lesson.solution} language={language.name} /><p>{lesson.explanation}</p></section>}
+        <div className="challenge-box"><span className="challenge-label">{t('app.lesson.challenge')}</span><p>{lesson.task}</p></div>
+        <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
+        <p className="note-hint">{t('app.lesson.hint')}</p>
+        <button className="outline-button" aria-expanded={showAnswer} onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? t('app.lesson.hideAnswer') : t('app.lesson.showAnswer')}</button>
+        {showAnswer && <section className="reference-answer"><h3>{t('app.lesson.reference')}</h3><CodeBlock code={lesson.solution} language={language.name} /><p>{lesson.explanation}</p></section>}
       </div>
       <footer className="lesson-footer"><button disabled={lessonIndex === 0 && activeTrack === 0} className="lesson-prev" onClick={() => {
         if (lessonIndex > 0) setLessonIndex(lessonIndex - 1);
         else { setActiveTrack(activeTrack - 1); setLessonIndex(tracks[activeTrack - 1].lessons.length - 1); }
-      }}>← Zurück</button><div className="lesson-actions"><button className="primary-button" disabled={isComplete(lesson.id)} onClick={completeLesson}>{isComplete(lesson.id) ? 'Abgeschlossen ✓' : 'Als abgeschlossen markieren'}</button><button className="next-lesson" onClick={advance}>{activeTrack === tracks.length - 1 && lessonIndex === track.lessons.length - 1 ? 'Lernpfad beenden' : 'Nächste Lektion →'}</button></div></footer>
+      }}>{t('app.lesson.back')}</button><div className="lesson-actions"><button className="primary-button" disabled={isComplete(lesson.id)} onClick={completeLesson}>{isComplete(lesson.id) ? t('app.lesson.done') : t('app.lesson.markDone')}</button><button className="next-lesson" onClick={advance}>{activeTrack === tracks.length - 1 && lessonIndex === track.lessons.length - 1 ? t('app.lesson.finish') : t('app.lesson.next')}</button></div></footer>
     </dialog>}
     {notice && <div className="toast" role="status">{notice}</div>}
   </div>;

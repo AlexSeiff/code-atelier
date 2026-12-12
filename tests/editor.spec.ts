@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// The app follows the browser language; these specs describe the German interface.
+test.use({ locale: 'de-DE' });
+
 test('language workspaces retain separate drafts across switching and reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Übungslabor' }).click();

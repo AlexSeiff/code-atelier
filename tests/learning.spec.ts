@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { curricula } from '../src/curriculum';
 
+// The app follows the browser language; these specs describe the German interface.
+test.use({ locale: 'de-DE' });
+
 test('completion survives reload, advances the next lesson, and stays language-specific', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByLabel('0 Prozent Fortschritt für JavaScript')).toBeVisible();

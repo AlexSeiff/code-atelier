@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import hljs from 'highlight.js/lib/core';
 import javascript from 'highlight.js/lib/languages/javascript';
 import typescript from 'highlight.js/lib/languages/typescript';
@@ -20,10 +21,12 @@ export function highlightCode(code: string, language?: string) {
 }
 
 export function CodeBlock({ code, language }: { code: string; language?: string }) {
+  const { t } = useTranslation();
+  const label = language ?? t('app.editor.pseudocode');
   const highlighted = useMemo(() => highlightCode(code, language), [code, language]);
 
   // Only the highlighter's escaped output is rendered as HTML, never raw source.
-  return <pre className="syntax-block" tabIndex={0} aria-label={`${language ?? 'Pseudocode'} code`}>
+  return <pre className="syntax-block" tabIndex={0} aria-label={t('app.editor.codeAria', { language: label })}>
     <code className="hljs" dangerouslySetInnerHTML={{ __html: highlighted }} />
   </pre>;
 }

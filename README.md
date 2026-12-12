@@ -6,6 +6,23 @@ Code Atelier vermittelt, wie man KI-generierten Code liest, nachvollzieht und ü
 
 JavaScript, TypeScript, Python, Java, Rust, C#, Go und SQL.
 
+## Oberfläche
+
+Die Oberfläche und alle Lektionen gibt es auf Deutsch und Englisch. Die Sprachumschaltung sitzt unten in der Seitenleiste; ohne eigene Auswahl folgt die App der Browsersprache. Die Wahl bleibt im Browser gespeichert, Notizen und Lernfortschritt gelten unabhängig von der Sprache.
+
+## Internationalisierung
+
+- Laufzeit: [i18next](https://www.i18next.com/) mit `react-i18next`, eingerichtet in `src/i18n/config.ts`.
+- Oberflächentexte: `src/locales/de.json` (Quellsprache) und `src/locales/en.json`, flach geprüft von [x18n](https://x18n.dev/).
+- Lektionstexte: Deutsch steht in `src/curriculum/`; Englisch liegt als Overlay in `src/i18n/curriculum/en/`, zugeordnet über die stabile Lektions-ID. Code, IDs und Antwortindizes bleiben sprachneutral.
+- Neue Oberflächentexte kommen in beide Locale-Dateien; `npm run i18n:check` meldet fehlende, ungenutzte und fehlerhafte Schlüssel. `npm run i18n:ui` öffnet die x18n-Oberfläche zum Bearbeiten.
+
+```sh
+npm run i18n:check
+```
+
+Die Lektionstexte prüfen die Playwright-Tests: Jede Lektion braucht eine englische Übersetzung mit vollständigen Feldern und ohne deutsche Resttexte.
+
 ## Lokal starten
 
 ```sh
@@ -18,6 +35,7 @@ npm run dev
 ```sh
 npm run build
 npm test
+npm run i18n:check
 ```
 
 Die Übungen trainieren Lesen, Nachvollziehen, Vorhersagen und Prüfen von Codeänderungen. Die CodeMirror-Editoren bleiben für Codebeispiele, Notizen und kleine freiwillige Änderungen verfügbar; SQL erhält SQLite-Schemavervollständigung. Entwürfe und Lernfortschritt bleiben im Browser. Der Browser führt den Lerncode nicht aus; für den lokalen Lauf sind die jeweilige Sprache und deren Werkzeuge erforderlich.

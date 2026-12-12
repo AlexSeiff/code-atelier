@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, redo, undo } from '@codemirror/commands';
@@ -33,9 +34,11 @@ const theme = EditorView.theme({
   '.cm-search input': { color: '#fff', backgroundColor: '#333', border: '1px solid #666' },
 }, { dark: true });
 
-export function LanguageEditor({ value, language, onChange, label = 'Dein Code und deine Notizen' }: {
+export function LanguageEditor({ value, language, onChange, label }: {
   value: string; language: string; onChange: (value: string) => void; label?: string;
 }) {
+  const { t } = useTranslation();
+  const heading = label ?? t('app.editor.defaultLabel');
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const mode = useRef(new Compartment());
@@ -52,8 +55,8 @@ export function LanguageEditor({ value, language, onChange, label = 'Dein Code u
           indentOnInput(), bracketMatching(), closeBrackets(), autocompletion({ interactionDelay: 0 }),
           highlightActiveLine(), foldGutter(), syntaxHighlighting(colors), theme,
           EditorView.lineWrapping,
-          placeholder('Code oder Notizen schreiben …'),
-          EditorView.contentAttributes.of({ 'aria-label': label, 'aria-multiline': 'true', spellcheck: 'false' }),
+          placeholder(t('app.editor.placeholder')),
+          EditorView.contentAttributes.of({ 'aria-label': heading, 'aria-multiline': 'true', spellcheck: 'false' }),
           keymap.of([{ key: 'Tab', run: acceptCompletion }, ...completionKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap]),
           mode.current.of(editorConfig(language).extension()),
           EditorView.updateListener.of(update => {
@@ -78,20 +81,21 @@ export function LanguageEditor({ value, language, onChange, label = 'Dein Code u
     view.current?.dispatch({ effects: mode.current.reconfigure(editorConfig(language).extension()) });
   }, [language]);
 
+  // The label belongs to the editor session, like its document; a language switch remounts the editor.
   function command(action: (editor: EditorView) => boolean) {
     if (view.current) { action(view.current); view.current.focus(); }
   }
 
-  return <section className="language-editor" aria-label={`${language} editor`}>
-    <div className="editor-heading"><strong>{label}</strong><span>{editorConfig(language).file}</span></div>
-    <div className="editor-toolbar" aria-label="Editorwerkzeuge">
-      <button onClick={() => command(undo)}>Rückgängig</button>
-      <button onClick={() => command(redo)}>Wiederholen</button>
-      <button onClick={() => command(indentMore)}>Einrücken</button>
-      <button onClick={() => command(indentLess)}>Ausrücken</button>
-      <button onClick={() => command(openSearchPanel)}>Suchen / ersetzen</button>
+  return <section className="language-editor" aria-label={t('app.editor.editorAria', { language })}>
+    <div className="editor-heading"><strong>{heading}</strong><span>{editorConfig(language).file}</span></div>
+    <div className="editor-toolbar" aria-label={t('app.editor.tools')}>
+      <button onClick={() => command(undo)}>{t('app.editor.undo')}</button>
+      <button onClick={() => command(redo)}>{t('app.editor.redo')}</button>
+      <button onClick={() => command(indentMore)}>{t('app.editor.indent')}</button>
+      <button onClick={() => command(indentLess)}>{t('app.editor.outdent')}</button>
+      <button onClick={() => command(openSearchPanel)}>{t('app.editor.search')}</button>
     </div>
     <div ref={host} className="notes-editor-host" />
-    <p className="editor-shortcuts">Strg+Leertaste: Vorschläge · Tab: Vorschlag übernehmen · Strg+F: suchen · Strg+Z: rückgängig</p>
+    <p className="editor-shortcuts">{t('app.editor.shortcuts')}</p>
   </section>;
 }

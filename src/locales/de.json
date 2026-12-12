@@ -1,0 +1,348 @@
+{
+  "app": {
+    "meta": {
+      "title": "Code Atelier — KI-Code verstehen",
+      "description": "Lernpfade, um KI-generierten Code in JavaScript, TypeScript, Python, Java, Rust, C#, Go und SQL zu verstehen und sicher zu prüfen."
+    },
+    "sidebar": {
+      "area": "DEIN LERNBEREICH",
+      "languages": "PROGRAMMIERSPRACHEN",
+      "progress": "{{done}} / {{total}} Lektionen in {{language}}"
+    },
+    "nav": {
+      "aria": "Hauptnavigation",
+      "overview": "Übersicht",
+      "paths": "Lernpfade",
+      "lab": "Übungslabor",
+      "notes": "Meine Notizen"
+    },
+    "breadcrumb": {
+      "area": "Lernbereich"
+    },
+    "search": {
+      "aria": "Lektionen suchen",
+      "placeholder": "Lektionen suchen…",
+      "shortcut": "{{modifier}} K",
+      "results": "Suchergebnisse",
+      "heading": "Lektionen",
+      "empty": "Keine passenden Lektionen"
+    },
+    "language": {
+      "aria": "Programmiersprache wählen"
+    },
+    "locale": {
+      "aria": "Sprache der Oberfläche",
+      "de": "Deutsch",
+      "en": "English",
+      "sidebar": "Seitenleiste",
+      "topbar": "Kopfzeile"
+    },
+    "storage": {
+      "readError": "Gespeicherte Daten konnten nicht gelesen oder geschrieben werden. Änderungen gehen beim Neuladen möglicherweise verloren.",
+      "retry": "Erneut speichern",
+      "lessonWriteError": "Speichern fehlgeschlagen. Kopiere deine Antwort vor dem Schließen dieser Seite."
+    },
+    "overview": {
+      "eyebrow": "SCHRITT FÜR SCHRITT",
+      "title": "Klein anfangen.",
+      "titleAccent": "Code verstehen.",
+      "progressAria": "{{percentage}} Prozent Fortschritt für {{language}}",
+      "kicker": "DEIN LERNPFAD",
+      "viewLessons": "{{count}} Lektionen ansehen ↗",
+      "sequenceAria": "Lernreihenfolge",
+      "legacy": "Der Lernpfad wurde neu aufgebaut. Alte Notizen bleiben unter „Meine Notizen“ erhalten; frühere Abschlüsse werden nicht auf neue Inhalte übertragen.",
+      "completedAll": "ALLES ABGESCHLOSSEN · WIEDERHOLEN",
+      "nextStep": "DEIN NÄCHSTER SCHRITT",
+      "minutes": "{{track}} · ca. {{minutes}} Min.",
+      "continueCta": "Weiterlernen",
+      "startCta": "Erste Lektion starten",
+      "tracksHeading": "Deine Lernabschnitte",
+      "allLessons": "Alle Lektionen ↗",
+      "trackDone": "{{done}} / {{total}} abgeschlossen",
+      "beginnerTitle": "Ohne Vorkenntnisse starten",
+      "beginnerText": "Lesen, nachvollziehen, selbst einschätzen.",
+      "beginnerAria": "Erste Lektion öffnen",
+      "aiTitle": "KI-Änderungen nachvollziehen",
+      "aiText": "Wirkung, Annahmen und Risiken erkennen.",
+      "aiAria": "KI-Code-Review-Lektion öffnen"
+    },
+    "sequence": {
+      "sql": {
+        "values": "Werte lesen",
+        "columns": "Spalten verstehen",
+        "tables": "Tabellen verbinden",
+        "filters": "Ergebnisse filtern",
+        "queries": "Abfragen prüfen",
+        "changes": "Änderungen bewerten"
+      },
+      "code": {
+        "values": "Werte erkennen",
+        "traces": "Abläufe verfolgen",
+        "conditions": "Bedingungen lesen",
+        "functions": "Funktionen verstehen",
+        "linking": "Code verknüpfen",
+        "changes": "Änderungen prüfen"
+      }
+    },
+    "paths": {
+      "eyebrow": "{{language}} · {{count}} LEKTIONEN",
+      "title": "Dein Lernpfad",
+      "lead": "Beginne oben und arbeite in deinem Tempo. Du kannst jede Lektion auch direkt öffnen.",
+      "next": "Weiter →",
+      "minutes": "{{minutes}} Min."
+    },
+    "lab": {
+      "loading": "Editor wird geladen…",
+      "eyebrow": "ÜBUNGSLABOR / {{language}}",
+      "title": "{{language}}-Code verstehen",
+      "lead": "Lies und verfolge den Startcode. Nutze den Editor für Notizen oder kleine eigene Änderungen.",
+      "storageError": "Entwurf konnte nicht gelesen oder gespeichert werden. Lade eine Kopie herunter, bevor du die Seite verlässt.",
+      "download": "{{file}} herunterladen",
+      "restore": "Startcode wiederherstellen",
+      "confirm": "Deinen {{language}}-Entwurf durch den Startcode ersetzen?",
+      "replace": "Entwurf ersetzen",
+      "keep": "Entwurf behalten",
+      "editorAria": "{{language}}-Quellcode",
+      "sqlTitle": "Später mit Tabellen üben",
+      "sqlBody": "Das Startbeispiel benötigt keine Tabelle. Für die vorgeschlagenen Tabellen- und Spaltennamen kannst du dieses Schema in einer frischen Datenbank anlegen:",
+      "runSummary": "Lokal ausführen",
+      "runRequires": "Erfordert {{tools}}. Der Editor führt den Code nicht aus.",
+      "sqlTools": "die SQLite-Kommandozeile",
+      "otherTools": "die {{language}}-Werkzeuge"
+    },
+    "notes": {
+      "title": "Meine Notizen",
+      "legacy": "{{language}} · Notiz aus dem bisherigen Lernpfad",
+      "edit": "Notiz bearbeiten",
+      "emptyTitle": "Noch keine Notizen",
+      "emptyCta": "Lektion öffnen →"
+    },
+    "footer": {
+      "tagline": "CODE ATELIER · CODE VERSTEHEN",
+      "how": "So lernst du mit dem Lernpfad",
+      "howText": "Lies die Erklärung, verfolge das Beispiel, beantworte die Verständnisfrage und bearbeite die Übung. Sieh dir anschließend einen möglichen Denkweg an. Der Editor folgt deiner Sprachauswahl. Code wird nicht ausgeführt oder automatisch bewertet. „Als abgeschlossen markieren“ hält deine eigene Einschätzung fest. Für berufliche Sicherheit brauchst du zusätzlich eigene Projekte und Tests."
+    },
+    "lesson": {
+      "breadcrumb": "LERNPFAD {{track}} / LEKTION {{index}} VON {{total}}",
+      "close": "Lektion schließen",
+      "minutes": "{{language}} · ca. {{minutes}} Min.",
+      "why": "Warum das wichtig ist",
+      "example": "Beispiel Schritt für Schritt lesen",
+      "question": "VERSTÄNDNISFRAGE",
+      "correct": "Richtig. ",
+      "incorrect": "Noch nicht ganz. ",
+      "challenge": "CODE VERSTEHEN",
+      "hint": "Lies den Code zuerst. Verfolge Werte und Auswirkungen oder notiere deine Erklärung. Kleine Änderungen zum Prüfen sind optional. Code wird hier nicht ausgeführt oder bewertet.",
+      "showAnswer": "Beispielerklärung ansehen",
+      "hideAnswer": "Erklärung ausblenden",
+      "reference": "Ein möglicher Denkweg",
+      "back": "← Zurück",
+      "markDone": "Als abgeschlossen markieren",
+      "done": "Abgeschlossen ✓",
+      "finish": "Lernpfad beenden",
+      "next": "Nächste Lektion →",
+      "completedNotice": "Lektion abgeschlossen"
+    },
+    "editor": {
+      "defaultLabel": "Dein Code und deine Notizen",
+      "notesLabel": "Code lesen und Notizen festhalten",
+      "tools": "Editorwerkzeuge",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "indent": "Einrücken",
+      "outdent": "Ausrücken",
+      "search": "Suchen / ersetzen",
+      "shortcuts": "Strg+Leertaste: Vorschläge · Tab: Vorschlag übernehmen · Strg+F: suchen · Strg+Z: rückgängig",
+      "placeholder": "Code oder Notizen schreiben …",
+      "codeAria": "{{language}}-Code",
+      "pseudocode": "Pseudocode",
+      "editorAria": "{{language}}-Editor",
+      "starter": {
+        "java": "Das Gerüst startet das Programm. Ändere zuerst nur name.",
+        "rust": "main ist das Startgerüst. Ändere zuerst nur name.",
+        "csharp": "Program.cs: Top-Level-Anweisungen ab C# 9 / .NET 5.",
+        "go": "package main und fmt sind das Startgerüst.",
+        "sql": "Ein einzelner Wert; noch keine Tabelle erforderlich."
+      }
+    },
+    "languages": {
+      "JavaScript": "Mit Variablen anfangen. Schritt für Schritt das Web verstehen.",
+      "TypeScript": "Werte verstehen, dann mit Typen verlässlich modellieren.",
+      "Python": "Von der ersten Variable zu verständlichen Programmen.",
+      "Java": "Erst Werte und Entscheidungen, später Klassen und die JVM.",
+      "Rust": "Klein anfangen. Ownership und sichere Systeme später erschließen.",
+      "C#": "Von einfachen Ausgaben zu strukturierten .NET-Anwendungen.",
+      "Go": "Vom ersten Wert zu nebenläufigen, verlässlichen Diensten.",
+      "SQL": "Mit einzelnen Werten beginnen, dann Tabellen und Abfragen verstehen."
+    },
+    "trace": {
+      "aria": "Programmablauf",
+      "title": "Wie kommt Ada ins Ergebnis?",
+      "step": "Schritt {{step}}/3",
+      "selectedValue": "Ausgewählter Wert",
+      "variable": "Variable name",
+      "resultTable": "Ergebnistabelle",
+      "output": "Ausgabe",
+      "back": "Schritt zurück",
+      "next": "Schritt weiter",
+      "how": "Wie läuft {{language}}?",
+      "sqlCaptions": {
+        "ready": "Die Abfrage liegt bereit.",
+        "select": "SELECT wählt den Text Ada aus.",
+        "alias": "AS name gibt der Ergebnisspalte die Überschrift name."
+      },
+      "codeCaptions": {
+        "idle": "Der Programmablauf hat noch nicht begonnen.",
+        "bind": "Die markierte Zeile bindet den Text Ada an den Namen name.",
+        "output": "Die Ausgabe liest name. Der gespeicherte Text bleibt gleich."
+      },
+      "routes": {
+        "JavaScript": [
+          "JavaScript-Datei",
+          "JavaScript-Engine im Browser",
+          "Browserkonsole"
+        ],
+        "TypeScript": [
+          "TypeScript-Datei",
+          "TypeScript-Compiler erzeugt JavaScript",
+          "JavaScript-Engine",
+          "Konsole"
+        ],
+        "Python": [
+          "Python-Datei",
+          "Python-Interpreter",
+          "Terminal"
+        ],
+        "Java": [
+          "Java-Datei",
+          "Compiler erzeugt Bytecode",
+          "Java Virtual Machine",
+          "Terminal"
+        ],
+        "Rust": [
+          "Rust-Datei",
+          "Compiler baut ein ausführbares Programm",
+          "Programm läuft",
+          "Terminal"
+        ],
+        "C#": [
+          "C#-Datei",
+          "Compiler erzeugt Zwischencode",
+          ".NET-Laufzeit",
+          "Terminal"
+        ],
+        "Go": [
+          "Go-Datei",
+          "go run kompiliert das Programm",
+          "Programm läuft",
+          "Terminal"
+        ],
+        "SQL": [
+          "SQL-Abfrage",
+          "Datenbank wertet SELECT aus",
+          "Ergebnistabelle"
+        ]
+      }
+    },
+    "playground": {
+      "aria": "Interaktive Mini-Übung",
+      "kicker": "MINI-ÜBUNG",
+      "footnote": "Vorschau zum Nachvollziehen — der Code wird nicht ausgeführt.",
+      "footnoteSql": "Die Tabelle enthält drei Beispieldatensätze.",
+      "footnoteCode": "Die Vorschau zeigt nur diese kleine Codeidee.",
+      "defaults": {
+        "greeting": "Hallo"
+      },
+      "values": {
+        "open": "offen",
+        "done": "fertig"
+      },
+      "titles": {
+        "traceValues": "Werte verfolgen",
+        "exploreQuery": "Erkunde die Abfrage",
+        "changeName": "Ändere den Wert von name",
+        "changeNumber": "Verändere einen Zahlenwert",
+        "joinText": "Setze Textteile zusammen",
+        "traceChange": "Verfolge die Änderung",
+        "traceCalculation": "Verfolge die Rechnung",
+        "changeComparison": "Verändere den Vergleichswert",
+        "bothBranches": "Sieh dir beide Wege an",
+        "toggleConditions": "Schalte Voraussetzungen um",
+        "traceCall": "Verfolge den Funktionsaufruf",
+        "readErrorName": "Welchen Namen liest console.log?",
+        "defaultTitle": "Was passiert im Startcode?"
+      },
+      "labels": {
+        "textValue": "Textwert",
+        "numberValue": "Zahlenwert",
+        "leftValue": "Linker Wert",
+        "rightValue": "Rechter Wert",
+        "resultColumn": "Spaltenname im Ergebnis",
+        "withoutName": "(ohne Namen)",
+        "name": "Name",
+        "score": "Punktzahl",
+        "newRowName": "Name für die neue Zeile",
+        "insertRow": "Zeile einfügen",
+        "column": "Spalte",
+        "activeOnly": "Nur aktive",
+        "minimumScore": "Mindestpunktzahl",
+        "active": "Aktiv",
+        "atLeastNine": "Mindestens 9 Punkte",
+        "combine": "Verknüpfung",
+        "and": "UND",
+        "or": "ODER",
+        "sorting": "Sortierung",
+        "scoreAscending": "Punkte aufsteigend",
+        "scoreDescending": "Punkte absteigend",
+        "rowCount": "Anzahl der Zeilen",
+        "missingCities": "Nur fehlende Städte",
+        "valueForName": "Wert für name",
+        "nameContains": "name enthält",
+        "storedValue": "Gespeicherter Wert",
+        "message": "Nachricht",
+        "firstAssignment": "status bekommt zuerst den Wert „offen“.",
+        "secondAssignment": "status wird danach auf „fertig“ gesetzt.",
+        "nextAssignment": "Nächste Zuweisung",
+        "fromStart": "Von vorn",
+        "currentStatus": "Aktueller Wert von status",
+        "price": "Preis je Stück",
+        "quantity": "Anzahl",
+        "calculation": "Rechnung",
+        "age": "Alter",
+        "condition": "Bedingung",
+        "rule": "Regel",
+        "passRule": "ab 50 bestanden",
+        "passIf": "if-Zweig: bestanden",
+        "passElse": "else-Zweig: weiter üben",
+        "signedIn": "Angemeldet",
+        "unlocked": "Freigeschaltet",
+        "accessGranted": "Zugang erlaubt",
+        "accessDenied": "Zugang gesperrt",
+        "indexPosition": "Index (Position ab 0)",
+        "index": "Index",
+        "loopRun": "Durchlauf {{run}}: i = {{index}}, Ausgabe {{value}}",
+        "loopEnds": "Die Bedingung ist falsch. Die Schleife endet.",
+        "nextRun": "Nächster Durchlauf",
+        "reset": "Zurücksetzen",
+        "printedSoFar": "Bisher ausgegeben",
+        "nothingYet": "Noch nichts",
+        "loopFinished": "Schleife beendet",
+        "loopRunning": "Schleife läuft",
+        "inputValue": "Eingabewert",
+        "call": "Aufruf",
+        "argument": "Argument",
+        "parameter": "Parameter",
+        "returnValue": "Rückgabe",
+        "nameInLog": "Name in console.log",
+        "stepOf": "Schritt {{step}} von 2:",
+        "true": "wahr",
+        "false": "falsch",
+        "doubleCall": "verdoppeln({{number}})",
+        "referenceError": "ReferenceError: Preis is not defined",
+        "comparePrediction": "Vorhersage vergleichen",
+        "hideExplanation": "Erklärung ausblenden"
+      },
+      "output": "ERGEBNIS"
+    }
+  }
+}

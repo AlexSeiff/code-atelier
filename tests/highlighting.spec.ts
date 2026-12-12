@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// The app follows the browser language; these specs describe the German interface.
+test.use({ locale: 'de-DE' });
+
 for (const language of ['JavaScript', 'TypeScript', 'Python', 'Java', 'Rust', 'C#', 'Go', 'SQL']) {
   test(`${language} examples have syntax highlighting`, async ({ page }) => {
     await page.goto('/');

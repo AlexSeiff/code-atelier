@@ -1,0 +1,348 @@
+{
+  "app": {
+    "meta": {
+      "title": "Code Atelier — Understand AI-generated code",
+      "description": "Learning paths to read and safely review AI-generated code in JavaScript, TypeScript, Python, Java, Rust, C#, Go and SQL."
+    },
+    "sidebar": {
+      "area": "YOUR LEARNING SPACE",
+      "languages": "PROGRAMMING LANGUAGES",
+      "progress": "{{done}} / {{total}} lessons in {{language}}"
+    },
+    "nav": {
+      "aria": "Main navigation",
+      "overview": "Overview",
+      "paths": "Learning paths",
+      "lab": "Practice lab",
+      "notes": "My notes"
+    },
+    "breadcrumb": {
+      "area": "Learning space"
+    },
+    "search": {
+      "aria": "Search lessons",
+      "placeholder": "Search lessons…",
+      "shortcut": "{{modifier}} K",
+      "results": "Search results",
+      "heading": "Lessons",
+      "empty": "No matching lessons"
+    },
+    "language": {
+      "aria": "Choose a programming language"
+    },
+    "locale": {
+      "aria": "Interface language",
+      "de": "Deutsch",
+      "en": "English",
+      "sidebar": "sidebar",
+      "topbar": "top bar"
+    },
+    "storage": {
+      "readError": "Saved data could not be read or written. Changes may be lost when you reload the page.",
+      "retry": "Save again",
+      "lessonWriteError": "Saving failed. Copy your answer before you close this page."
+    },
+    "overview": {
+      "eyebrow": "STEP BY STEP",
+      "title": "Start small.",
+      "titleAccent": "Understand code.",
+      "progressAria": "{{percentage}} percent progress for {{language}}",
+      "kicker": "YOUR LEARNING PATH",
+      "viewLessons": "View {{count}} lessons ↗",
+      "sequenceAria": "Learning sequence",
+      "legacy": "The learning path has been rebuilt. Old notes remain under “My notes”; earlier completions are not carried over to the new content.",
+      "completedAll": "ALL DONE · REVIEW",
+      "nextStep": "YOUR NEXT STEP",
+      "minutes": "{{track}} · approx. {{minutes}} min.",
+      "continueCta": "Keep learning",
+      "startCta": "Start the first lesson",
+      "tracksHeading": "Your learning sections",
+      "allLessons": "All lessons ↗",
+      "trackDone": "{{done}} / {{total}} completed",
+      "beginnerTitle": "Start without prior knowledge",
+      "beginnerText": "Read, trace, judge for yourself.",
+      "beginnerAria": "Open the first lesson",
+      "aiTitle": "Trace AI changes",
+      "aiText": "Spot effects, assumptions and risks.",
+      "aiAria": "Open the AI code review lesson"
+    },
+    "sequence": {
+      "sql": {
+        "values": "Read values",
+        "columns": "Understand columns",
+        "tables": "Join tables",
+        "filters": "Filter results",
+        "queries": "Check queries",
+        "changes": "Assess changes"
+      },
+      "code": {
+        "values": "Recognise values",
+        "traces": "Trace execution",
+        "conditions": "Read conditions",
+        "functions": "Understand functions",
+        "linking": "Link code",
+        "changes": "Check changes"
+      }
+    },
+    "paths": {
+      "eyebrow": "{{language}} · {{count}} LESSONS",
+      "title": "Your learning path",
+      "lead": "Start at the top and work at your own pace. You can also open any lesson directly.",
+      "next": "Next →",
+      "minutes": "{{minutes}} min."
+    },
+    "lab": {
+      "loading": "Loading editor…",
+      "eyebrow": "PRACTICE LAB / {{language}}",
+      "title": "Understand {{language}} code",
+      "lead": "Read and trace the starter code. Use the editor for notes or small changes of your own.",
+      "storageError": "The draft could not be read or saved. Download a copy before you leave the page.",
+      "download": "Download {{file}}",
+      "restore": "Restore starter code",
+      "confirm": "Replace your {{language}} draft with the starter code?",
+      "replace": "Replace draft",
+      "keep": "Keep draft",
+      "editorAria": "{{language}} source code",
+      "sqlTitle": "Practise with tables later",
+      "sqlBody": "The starter example needs no table. To try the suggested table and column names, create this schema in a fresh database:",
+      "runSummary": "Run locally",
+      "runRequires": "Requires {{tools}}. The editor does not run the code.",
+      "sqlTools": "the SQLite command line",
+      "otherTools": "the {{language}} tools"
+    },
+    "notes": {
+      "title": "My notes",
+      "legacy": "{{language}} · note from the previous learning path",
+      "edit": "Edit note",
+      "emptyTitle": "No notes yet",
+      "emptyCta": "Open a lesson →"
+    },
+    "footer": {
+      "tagline": "CODE ATELIER · UNDERSTAND CODE",
+      "how": "How to learn with the path",
+      "howText": "Read the explanation, trace the example, answer the comprehension question and work on the exercise. Then look at one possible line of reasoning. The editor follows your language selection. Code is not executed or graded automatically. “Mark as completed” records your own assessment. For professional confidence, you also need your own projects and tests."
+    },
+    "lesson": {
+      "breadcrumb": "PATH {{track}} / LESSON {{index}} OF {{total}}",
+      "close": "Close lesson",
+      "minutes": "{{language}} · approx. {{minutes}} min.",
+      "why": "Why this matters",
+      "example": "Read the example step by step",
+      "question": "COMPREHENSION QUESTION",
+      "correct": "Correct. ",
+      "incorrect": "Not quite. ",
+      "challenge": "UNDERSTAND THE CODE",
+      "hint": "Read the code first. Trace values and effects, or write down your explanation. Small changes to check are optional. Code is not executed or graded here.",
+      "showAnswer": "Show example explanation",
+      "hideAnswer": "Hide explanation",
+      "reference": "One possible line of reasoning",
+      "back": "← Back",
+      "markDone": "Mark as completed",
+      "done": "Completed ✓",
+      "finish": "Finish learning path",
+      "next": "Next lesson →",
+      "completedNotice": "Lesson completed"
+    },
+    "editor": {
+      "defaultLabel": "Your code and your notes",
+      "notesLabel": "Read code and take notes",
+      "tools": "Editor tools",
+      "undo": "Undo",
+      "redo": "Redo",
+      "indent": "Indent",
+      "outdent": "Outdent",
+      "search": "Search / replace",
+      "shortcuts": "Ctrl+Space: suggestions · Tab: accept suggestion · Ctrl+F: search · Ctrl+Z: undo",
+      "placeholder": "Write code or notes …",
+      "codeAria": "{{language}} code",
+      "pseudocode": "Pseudocode",
+      "editorAria": "{{language}} editor",
+      "starter": {
+        "java": "The scaffold starts the program. Change only name first.",
+        "rust": "main is the scaffold. Change only name first.",
+        "csharp": "Program.cs: top-level statements since C# 9 / .NET 5.",
+        "go": "package main and fmt form the scaffold.",
+        "sql": "A single value; no table needed yet."
+      }
+    },
+    "languages": {
+      "JavaScript": "Start with variables. Understand the web step by step.",
+      "TypeScript": "Understand values, then model reliably with types.",
+      "Python": "From the first variable to understandable programs.",
+      "Java": "Values and decisions first, classes and the JVM later.",
+      "Rust": "Start small. Explore ownership and safe systems later.",
+      "C#": "From simple output to structured .NET applications.",
+      "Go": "From the first value to concurrent, reliable services.",
+      "SQL": "Begin with single values, then understand tables and queries."
+    },
+    "trace": {
+      "aria": "Program flow",
+      "title": "How does Ada get into the result?",
+      "step": "Step {{step}}/3",
+      "selectedValue": "Selected value",
+      "variable": "Variable name",
+      "resultTable": "Result table",
+      "output": "Output",
+      "back": "Step back",
+      "next": "Step forward",
+      "how": "How does {{language}} run?",
+      "sqlCaptions": {
+        "ready": "The query is ready.",
+        "select": "SELECT picks the text Ada.",
+        "alias": "AS name gives the result column the heading name."
+      },
+      "codeCaptions": {
+        "idle": "The program has not started yet.",
+        "bind": "The marked line binds the text Ada to the name name.",
+        "output": "The output reads name. The stored text stays the same."
+      },
+      "routes": {
+        "JavaScript": [
+          "JavaScript file",
+          "JavaScript engine in the browser",
+          "Browser console"
+        ],
+        "TypeScript": [
+          "TypeScript file",
+          "TypeScript compiler emits JavaScript",
+          "JavaScript engine",
+          "Console"
+        ],
+        "Python": [
+          "Python file",
+          "Python interpreter",
+          "Terminal"
+        ],
+        "Java": [
+          "Java file",
+          "Compiler emits bytecode",
+          "Java Virtual Machine",
+          "Terminal"
+        ],
+        "Rust": [
+          "Rust file",
+          "Compiler builds an executable",
+          "The program runs",
+          "Terminal"
+        ],
+        "C#": [
+          "C# file",
+          "Compiler emits intermediate code",
+          ".NET runtime",
+          "Terminal"
+        ],
+        "Go": [
+          "Go file",
+          "go run compiles the program",
+          "The program runs",
+          "Terminal"
+        ],
+        "SQL": [
+          "SQL query",
+          "Database evaluates the SELECT",
+          "Result table"
+        ]
+      }
+    },
+    "playground": {
+      "aria": "Interactive mini exercise",
+      "kicker": "MINI EXERCISE",
+      "footnote": "A preview to trace along — the code is not executed.",
+      "footnoteSql": "The table holds three sample rows.",
+      "footnoteCode": "The preview shows only this small code idea.",
+      "defaults": {
+        "greeting": "Hello"
+      },
+      "values": {
+        "open": "open",
+        "done": "done"
+      },
+      "titles": {
+        "traceValues": "Trace values",
+        "exploreQuery": "Explore the query",
+        "changeName": "Change the value of name",
+        "changeNumber": "Change a number value",
+        "joinText": "Join text parts",
+        "traceChange": "Trace the change",
+        "traceCalculation": "Trace the calculation",
+        "changeComparison": "Change the comparison value",
+        "bothBranches": "Look at both branches",
+        "toggleConditions": "Toggle the requirements",
+        "traceCall": "Trace the function call",
+        "readErrorName": "Which name does console.log read?",
+        "defaultTitle": "What happens in the starter code?"
+      },
+      "labels": {
+        "textValue": "Text value",
+        "numberValue": "Number value",
+        "leftValue": "Left value",
+        "rightValue": "Right value",
+        "resultColumn": "Column name in the result",
+        "withoutName": "(without a name)",
+        "name": "Name",
+        "score": "Score",
+        "newRowName": "Name for the new row",
+        "insertRow": "Insert row",
+        "column": "Column",
+        "activeOnly": "Active only",
+        "minimumScore": "Minimum score",
+        "active": "Active",
+        "atLeastNine": "At least 9 points",
+        "combine": "Operator",
+        "and": "AND",
+        "or": "OR",
+        "sorting": "Sort order",
+        "scoreAscending": "Score ascending",
+        "scoreDescending": "Score descending",
+        "rowCount": "Number of rows",
+        "missingCities": "Missing cities only",
+        "valueForName": "Value for name",
+        "nameContains": "name holds",
+        "storedValue": "Stored value",
+        "message": "Message",
+        "firstAssignment": "status first gets the value “open”.",
+        "secondAssignment": "status is then set to “done”.",
+        "nextAssignment": "Next assignment",
+        "fromStart": "Start over",
+        "currentStatus": "Current value of status",
+        "price": "Price per item",
+        "quantity": "Quantity",
+        "calculation": "Calculation",
+        "age": "Age",
+        "condition": "Condition",
+        "rule": "Rule",
+        "passRule": "50 or more passes",
+        "passIf": "if branch: passed",
+        "passElse": "else branch: keep practising",
+        "signedIn": "Signed in",
+        "unlocked": "Unlocked",
+        "accessGranted": "Access granted",
+        "accessDenied": "Access denied",
+        "indexPosition": "Index (position from 0)",
+        "index": "Index",
+        "loopRun": "Run {{run}}: i = {{index}}, output {{value}}",
+        "loopEnds": "The condition is false. The loop ends.",
+        "nextRun": "Next run",
+        "reset": "Reset",
+        "printedSoFar": "Printed so far",
+        "nothingYet": "Nothing yet",
+        "loopFinished": "Loop finished",
+        "loopRunning": "Loop running",
+        "inputValue": "Input value",
+        "call": "Call",
+        "argument": "Argument",
+        "parameter": "Parameter",
+        "returnValue": "Returns",
+        "nameInLog": "Name in console.log",
+        "stepOf": "Step {{step}} of 2:",
+        "true": "true",
+        "false": "false",
+        "doubleCall": "double({{number}})",
+        "referenceError": "ReferenceError: Preis is not defined",
+        "comparePrediction": "Compare prediction",
+        "hideExplanation": "Hide explanation"
+      },
+      "output": "RESULT"
+    }
+  }
+}

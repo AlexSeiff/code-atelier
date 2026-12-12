@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { curricula, lessonKey } from '../src/curriculum';
 
+// The app follows the browser language; these specs describe the German interface.
+test.use({ locale: 'de-DE' });
+
 for (const [language, tracks] of Object.entries(curricula)) {
   test(`${language}: complete, distinct lessons with a gentle first example`, async ({ page }) => {
     expect(tracks.map(track => track.lessons.length)).toEqual([14, 8, 8, 6]);
