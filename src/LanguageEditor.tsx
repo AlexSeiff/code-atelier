@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
@@ -44,8 +44,25 @@ export function LanguageEditor({ value, language, onChange, label }: {
   const mode = useRef(new Compartment());
   const callback = useRef(onChange);
   callback.current = onChange;
+  // The editor mounts once its language mode is ready (or after a short wait, as plain text).
+  // Swapping the mode right after mount re-renders the lines and can drop a fresh selection,
+  // so a learner's select-all-and-type would land in front of the existing text.
+  const [startMode, setStartMode] = useState<Extension | null | undefined>(() => loadedLanguageSupport(language));
 
   useEffect(() => {
+    if (startMode !== undefined) return;
+    let current = true;
+    const fallback = window.setTimeout(() => { if (current) setStartMode(null); }, 1500);
+    loadLanguageSupport(language).then(
+      extension => { if (current) setStartMode(extension); },
+      () => { if (current) setStartMode(null); },
+    ).finally(() => window.clearTimeout(fallback));
+    return () => { current = false; window.clearTimeout(fallback); };
+    // Only the first language decides when the editor appears; later switches swap the mode below.
+  }, []);
+
+  useEffect(() => {
+    if (startMode === undefined || view.current) return;
     const editor = new EditorView({
       parent: host.current!,
       state: EditorState.create({
@@ -59,7 +76,7 @@ export function LanguageEditor({ value, language, onChange, label }: {
           EditorView.contentAttributes.of({ 'aria-label': heading, 'aria-multiline': 'true', spellcheck: 'false' }),
           keymap.of([{ key: 'Tab', run: acceptCompletion }, ...completionKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap]),
           // Plain text until the language chunk arrives; see the language effect below.
-          mode.current.of(loadedLanguageSupport(language) ?? []),
+          mode.current.of(loadedLanguageSupport(language) ?? startMode ?? []),
           EditorView.updateListener.of(update => {
             if (update.docChanged) callback.current(update.state.doc.toString());
           }),
@@ -67,9 +84,10 @@ export function LanguageEditor({ value, language, onChange, label }: {
       }),
     });
     view.current = editor;
-    return () => { editor.destroy(); view.current = null; };
     // Initial value and label belong to this editor session; external changes are applied below.
-  }, []);
+  }, [startMode]);
+
+  useEffect(() => () => { view.current?.destroy(); view.current = null; }, []);
 
   useEffect(() => {
     const editor = view.current;
@@ -109,7 +127,7 @@ export function LanguageEditor({ value, language, onChange, label }: {
       <button onClick={() => command(indentLess)}>{t('app.editor.outdent')}</button>
       <button onClick={() => command(openSearchPanel)}>{t('app.editor.search')}</button>
     </div>
-    <div ref={host} className="notes-editor-host" />
+    <div ref={host} className="notes-editor-host">{startMode === undefined && <p role="status" className="editor-loading">{t('app.lab.loading')}</p>}</div>
     <p className="editor-shortcuts">{t('app.editor.shortcuts')}</p>
   </section>;
 }

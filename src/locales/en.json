@@ -38,14 +38,14 @@
     "curriculum": {
       "loading": "Loading lessons …",
       "switching": "Loading …",
-      "loadError": "The {{language}} lessons could not be loaded. Check your connection and try again.",
+      "loadError": "The {{language}} lessons could not be loaded. Check your connection and try again. If that doesn't help, reload the page – a new version is probably available.",
       "retry": "Load again"
     },
     "locale": {
       "aria": "Interface language",
       "de": "Deutsch",
       "en": "English",
-      "loadError": "The English lesson texts could not be loaded, so lessons stay in German. Check your connection and try again.",
+      "loadError": "The English lesson texts could not be loaded, so lessons stay in German. Check your connection and try again. If that doesn't help, reload the page – a new version is probably available.",
       "retry": "Try again",
       "sidebar": "sidebar",
       "topbar": "top bar"

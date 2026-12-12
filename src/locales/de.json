@@ -38,14 +38,14 @@
     "curriculum": {
       "loading": "Lektionen werden geladen …",
       "switching": "Lädt …",
-      "loadError": "Die Lektionen für {{language}} konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+      "loadError": "Die Lektionen für {{language}} konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut. Hilft das nicht, lade die Seite neu – vermutlich gibt es eine neue Version.",
       "retry": "Erneut laden"
     },
     "locale": {
       "aria": "Sprache der Oberfläche",
       "de": "Deutsch",
       "en": "English",
-      "loadError": "Die englischen Lektionstexte konnten nicht geladen werden, deshalb bleiben die Lektionen auf Deutsch. Prüfe deine Verbindung und versuche es erneut.",
+      "loadError": "Die englischen Lektionstexte konnten nicht geladen werden, deshalb bleiben die Lektionen auf Deutsch. Prüfe deine Verbindung und versuche es erneut. Hilft das nicht, lade die Seite neu – vermutlich gibt es eine neue Version.",
       "retry": "Erneut versuchen",
       "sidebar": "Seitenleiste",
       "topbar": "Kopfzeile"
