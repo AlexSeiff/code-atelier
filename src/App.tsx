@@ -7,6 +7,7 @@ import { BeginnerPlayground } from './BeginnerPlayground';
 import { ProgramTrace } from './ProgramTrace';
 import { findSavedLesson, lessonKey } from './curriculum';
 import { useCurriculum } from './i18n/curriculum';
+import { loadEnglishLessons } from './i18n/englishLessons';
 import { LocaleSwitch } from './i18n/LocaleSwitch';
 import { ErrorTrainer } from './errorTrainer/ErrorTrainer';
 import { VocabTrainer } from './vocab/VocabTrainer';
@@ -79,7 +80,7 @@ export default function App() {
     }
   };
   const activeNavLabel = navLabel(activeNav);
-  const tracks = useCurriculum(language.name);
+  const { tracks, status: lessonTexts, localized } = useCurriculum(language.name);
   const track = tracks[activeTrack];
   const lesson = track.lessons[lessonIndex];
   const currentKey = lessonKey(language.name, lesson.id);
@@ -217,6 +218,7 @@ export default function App() {
       </header>
       <div className="page-wrap">
         {storageError && <p className="storage-warning" role="alert">{t('app.storage.readError')} <button onClick={retrySave}>{t('app.storage.retry')}</button></p>}
+        {lessonTexts === 'error' && <p className="storage-warning" role="alert">{t('app.locale.loadError')} <button onClick={loadEnglishLessons}>{t('app.locale.retry')}</button></p>}
         {search.trim() && <section className="search-results" aria-label={t('app.search.results')}><h2>{t('app.search.heading')}</h2>
           {searchResults.length ? searchResults.map(result => <button key={result.id} onClick={() => openLesson(result.trackIndex, result.index)}>{result.title}<small>{result.path}</small></button>) : <p>{t('app.search.empty')}</p>}
         </section>}
@@ -307,7 +309,7 @@ export default function App() {
         <div className="challenge-box"><span className="challenge-label">{t('app.lesson.challenge')}</span><p>{lesson.task}</p></div>
         <button className="outline-button editor-toggle" aria-expanded={editorOpen} aria-controls={editorOpen ? 'lesson-editor' : undefined} onClick={() => setEditorToggles(current => ({ ...current, [currentKey]: !editorOpen }))}>{t('app.lesson.openEditor')}</button>
         {editorOpen && <div id="lesson-editor" className="lesson-editor">
-          <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
+          <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}:${localized}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
           <p className="note-hint">{t('app.lesson.hint')}</p>
         </div>}
         <button className="outline-button" aria-expanded={showAnswer} onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? t('app.lesson.hideAnswer') : t('app.lesson.showAnswer')}</button>

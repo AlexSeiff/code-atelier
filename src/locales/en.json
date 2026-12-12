@@ -39,6 +39,8 @@
       "aria": "Interface language",
       "de": "Deutsch",
       "en": "English",
+      "loadError": "The English lesson texts could not be loaded, so lessons stay in German. Check your connection and try again.",
+      "retry": "Try again",
       "sidebar": "sidebar",
       "topbar": "top bar"
     },

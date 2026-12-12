@@ -39,6 +39,8 @@
       "aria": "Sprache der Oberfläche",
       "de": "Deutsch",
       "en": "English",
+      "loadError": "Die englischen Lektionstexte konnten nicht geladen werden, deshalb bleiben die Lektionen auf Deutsch. Prüfe deine Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen",
       "sidebar": "Seitenleiste",
       "topbar": "Kopfzeile"
     },
