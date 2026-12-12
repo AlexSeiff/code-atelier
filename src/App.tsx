@@ -252,7 +252,7 @@ export default function App() {
         <div className="code-example"><div className="code-head"><span>Beispiel Schritt für Schritt lesen</span><span>{language.name}</span></div><CodeBlock code={lesson.code} language={language.name} /></div>
         {lesson.codeNote && <p className="code-context">{lesson.codeNote}</p>}
         {activeTrack === 0 && lessonIndex === 0 && <ProgramTrace key={language.name} language={language.name} code={lesson.code} />}
-        {activeTrack === 0 && <BeginnerPlayground key={`${language.name}:${lessonIndex}`} language={language.name} lessonIndex={lessonIndex} />}
+        {activeTrack === 0 && <BeginnerPlayground key={currentKey} language={language.name} lesson={lesson} />}
         <section className="exercise-block"><div className="exercise-label">VERSTÄNDNISFRAGE</div><h3>{lesson.question}</h3>
           <div className="answer-list">{lesson.choices.map((choice, i) => <button key={choice} aria-pressed={selectedAnswer === i} className={`answer-option ${selectedAnswer === i ? (i === lesson.answer ? 'correct' : 'incorrect') : ''}`} onClick={() => setSelectedAnswer(i)}>{choice}</button>)}</div>
           {selectedAnswer !== null && <p role="status" className="quiz-feedback">{selectedAnswer === lesson.answer ? 'Richtig. ' : 'Noch nicht ganz. '}{lesson.feedback}</p>}

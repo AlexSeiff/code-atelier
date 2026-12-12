@@ -118,20 +118,20 @@ test('variable mini-lesson updates its value and visible output', async ({ page 
 test('loop walkthrough advances one iteration at a time', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Lernpfade' }).click();
-  await page.locator('.lesson-list').first().getByRole('button').nth(11).click();
+  await page.getByRole('button', { name: /Eine Liste mit for durchlaufen/ }).click();
   await expect(page.locator('.lab-output-value')).toHaveText('Schleife läuft');
   await page.getByRole('button', { name: 'Nächster Durchlauf' }).click();
   await expect(page.locator('.lab-output-value')).toHaveText('Schleife läuft');
   await expect(page.locator('.value-row')).toContainText('Ada');
   await page.getByRole('button', { name: 'Nächster Durchlauf' }).click();
-  await page.getByRole('button', { name: 'Nächster Durchlauf' }).click();
+  await expect(page.locator('.value-row')).toContainText('Ada, Grace');
   await expect(page.locator('.lab-output-value')).toHaveText('Schleife beendet');
 });
 
 test('comparison and function mini-lessons let learners change one input and observe the effect', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Lernpfade' }).click();
-  await page.locator('.lesson-list').first().getByRole('button').nth(6).click();
+  await page.getByRole('button', { name: /Werte vergleichen/ }).click();
   const age = page.getByRole('spinbutton', { name: 'Alter' });
   await age.fill('17');
   await expect(page.locator('.lab-output-value')).toContainText('falsch');
@@ -151,6 +151,37 @@ test('SQL value lesson shows a result row that responds to input', async ({ page
   await page.getByRole('textbox', { name: 'Textwert' }).fill('Grace');
   await expect(page.locator('.result-table tbody tr')).toContainText('Grace');
   await expect(page.locator('.beginner-playground')).toContainText('Vorschau zum Nachvollziehen');
+});
+
+test('JavaScript error lesson distinguishes Preis from preis', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Lernpfade' }).click();
+  await page.getByRole('button', { name: /Fehler lesen und eingrenzen/ }).click();
+  await expect(page.locator('.lab-output-value')).toContainText('ReferenceError: Preis is not defined');
+  await page.getByLabel('Name in console.log').selectOption('preis');
+  await expect(page.locator('.lab-output-value')).toHaveText('12');
+});
+
+test('SQL combines only selected conditions and sorts before applying LIMIT', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Programmiersprache wählen', { exact: true }).selectOption('SQL');
+  await page.getByRole('button', { name: 'Lernpfade' }).click();
+  await page.getByRole('button', { name: /Bedingungen verbinden/ }).click();
+  const names = page.locator('.result-table tbody tr td:first-child');
+  await page.getByLabel('Mindestens 9 Punkte').check();
+  await expect(names).toHaveText(['Ada']);
+  await page.getByLabel('Verknüpfung').selectOption('||');
+  await expect(names).toHaveText(['Ada', 'Mina', 'Lin']);
+  await page.getByLabel('Aktiv', { exact: true }).uncheck();
+  await expect(names).toHaveText(['Ada', 'Mina']);
+  await page.getByLabel('Mindestens 9 Punkte').uncheck();
+  await expect(names).toHaveText(['Ada', 'Mina', 'Lin']);
+  await page.getByRole('button', { name: 'Lektion schließen' }).click();
+  await page.getByRole('button', { name: /Nur die ersten Treffer/ }).click();
+  await expect(names).toHaveText(['Mina', 'Ada']);
+  await page.getByLabel('Anzahl der Zeilen').fill('1');
+  await expect(names).toHaveText(['Mina']);
+  await expect(page.locator('.result-table tbody tr td:last-child')).toHaveText('12');
 });
 
 test('SQL table lesson lets a learner observe how an inserted row changes results', async ({ page }) => {
