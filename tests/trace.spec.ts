@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { curricula } from '../src/curriculum';
+import { curricula } from '../src/curriculum/all';
 import { englishCurriculum } from '../src/i18n/curriculum/en';
 import { getTraceScript, predictionFor } from '../src/traceScripts';
 import { traceScripts } from '../src/traceScripts/data';

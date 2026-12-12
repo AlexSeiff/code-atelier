@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { curricula } from '../curriculum';
+import { germanCurricula } from '../curriculum';
 import type { LearningTrack } from '../curriculum/types';
 import type { LanguageTexts } from './curriculum/types';
-import { getEnglishLessons, loadEnglishLessons, subscribeEnglishLessons } from './englishLessons';
+import { englishLessons } from './englishLessons';
 
 /** German is the source language; other locales add an overlay per lesson id. */
 export function localizeTracks(tracks: LearningTrack[], texts: LanguageTexts | undefined): LearningTrack[] {
@@ -15,14 +15,45 @@ export function localizeTracks(tracks: LearningTrack[], texts: LanguageTexts | u
   }));
 }
 
-/** Lessons in the interface locale. English keeps the German text until its chunk has loaded,
- *  and stays German if it fails; `status` tells the app which case applies. */
-export function useCurriculum(language: string) {
+function useLocale() {
   const { i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
-  const english = useSyncExternalStore(subscribeEnglishLessons, getEnglishLessons);
-  useEffect(() => { if (locale === 'en') loadEnglishLessons(); }, [locale]);
-  const texts = locale === 'en' && english.status === 'ready' ? english.texts[language] : undefined;
-  const tracks = useMemo(() => localizeTracks(curricula[language], texts), [language, texts]);
-  return { tracks, status: locale === 'en' ? english.status : 'ready', localized: Boolean(texts) };
+  return i18n.resolvedLanguage ?? i18n.language;
+}
+
+/** Lessons of one programming language in the interface locale, downloaded on first use.
+ *  `tracks` is undefined until the German curriculum has loaded (`status`); English keeps the
+ *  German text until its overlay has loaded, and stays German if it fails (`textStatus`). */
+export function useCurriculum(language: string) {
+  const locale = useLocale();
+  const german = germanCurricula.useChunk(language);
+  const english = englishLessons.useChunk(language);
+  useEffect(() => { germanCurricula.load(language); }, [language]);
+  useEffect(() => { if (locale === 'en') englishLessons.load(language); }, [locale, language]);
+  const texts = locale === 'en' && english.status === 'ready' ? english.value : undefined;
+  const tracks = useMemo(() => german.status === 'ready' ? localizeTracks(german.value, texts) : undefined, [german, texts]);
+  return { tracks, status: german.status, textStatus: locale === 'en' ? english.status : 'ready', localized: Boolean(texts) };
+}
+
+/** Downloads a language the learner is switching to. It is ready once its lessons can be shown in
+ *  the interface locale; a failed English overlay does not block the switch, it only keeps German text. */
+export function useLanguageDownload(language: string | undefined) {
+  const locale = useLocale();
+  const german = germanCurricula.useChunk(language ?? '');
+  const english = englishLessons.useChunk(language ?? '');
+  useEffect(() => {
+    if (!language) return;
+    germanCurricula.load(language);
+    if (locale === 'en') englishLessons.load(language);
+  }, [language, locale]);
+  return languageStatus(german.status, locale === 'en' ? english.status : 'ready');
+}
+
+/** The same rule for a language that may already be in memory, without waiting for a render. */
+export function isLanguageReady(language: string, locale: string) {
+  return languageStatus(germanCurricula.get(language).status, locale === 'en' ? englishLessons.get(language).status : 'ready') === 'ready';
+}
+
+function languageStatus(german: string, english: string) {
+  if (german === 'error') return 'error';
+  return german === 'ready' && (english === 'ready' || english === 'error') ? 'ready' : 'loading';
 }

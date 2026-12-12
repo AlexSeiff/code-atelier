@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { curricula, lessonKey } from '../src/curriculum';
+import { lessonKey } from '../src/curriculum';
+import { curricula } from '../src/curriculum/all';
 
 test.use({ locale: 'de-DE' });
 

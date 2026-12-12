@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { curricula } from './curriculum';
+import { isFirstLesson } from './curriculum';
 import { getTraceScript, isRevealed, outputAt, predictionFor, usePredictionProgress, type TraceScript } from './traceScripts';
 import './program-trace.css';
 
@@ -15,7 +15,7 @@ export function ProgramTrace({ language, code, lessonId }: { language: string; c
   const [progress] = usePredictionProgress(language, lessonId);
   // Prediction first: in lessons that ask for one, values stay hidden until it is checked or skipped.
   const masked = predictionFor(language, lessonId, locale) !== undefined && !isRevealed(progress);
-  if (curricula[language]?.[0]?.lessons[0]?.id === lessonId) return <FirstLessonTrace language={language} code={code} masked={masked} />;
+  if (isFirstLesson(language, lessonId)) return <FirstLessonTrace language={language} code={code} masked={masked} />;
   const script = getTraceScript(language, lessonId, locale);
   if (!script) return null;
   return <ScriptedTrace language={language} code={code} script={script} masked={masked} />;
