@@ -1,0 +1,1 @@
+import{o as e,t}from"./index-D1iKEqbq.js";import{t as n}from"./LanguageEditor-43EyEeOk.js";var r=t();function i(t){let{t:i}=e();return(0,r.jsx)(n,{...t,label:i(`app.editor.notesLabel`)})}export{i as NotesEditor};
