@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Compartment, EditorState } from '@codemirror/state';
+import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, redo, undo } from '@codemirror/commands';
 import { acceptCompletion, autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { openSearchPanel, searchKeymap } from '@codemirror/search';
 import { tags } from '@lezer/highlight';
-import { editorConfig } from './editorLanguages';
+import { editorConfig, loadedLanguageSupport, loadLanguageSupport } from './editorLanguages';
 
 const colors = HighlightStyle.define([
   { tag: tags.keyword, color: '#569cd6' },
@@ -58,7 +58,8 @@ export function LanguageEditor({ value, language, onChange, label }: {
           placeholder(t('app.editor.placeholder')),
           EditorView.contentAttributes.of({ 'aria-label': heading, 'aria-multiline': 'true', spellcheck: 'false' }),
           keymap.of([{ key: 'Tab', run: acceptCompletion }, ...completionKeymap, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap]),
-          mode.current.of(editorConfig(language).extension()),
+          // Plain text until the language chunk arrives; see the language effect below.
+          mode.current.of(loadedLanguageSupport(language) ?? []),
           EditorView.updateListener.of(update => {
             if (update.docChanged) callback.current(update.state.doc.toString());
           }),
@@ -78,7 +79,20 @@ export function LanguageEditor({ value, language, onChange, label }: {
   }, [value]);
 
   useEffect(() => {
-    view.current?.dispatch({ effects: mode.current.reconfigure(editorConfig(language).extension()) });
+    // Swapping only the compartment keeps the document, selection and undo history intact.
+    let current = true;
+    const apply = (extension: Extension) => view.current?.dispatch({ effects: mode.current.reconfigure(extension) });
+    const ready = loadedLanguageSupport(language);
+    if (ready) apply(ready);
+    else {
+      apply([]);
+      loadLanguageSupport(language).then(
+        extension => { if (current) apply(extension); },
+        // A missing mode chunk (offline, stale deploy) leaves a working plain-text editor.
+        error => console.warn(`Code editor: ${language} mode unavailable`, error),
+      );
+    }
+    return () => { current = false; };
   }, [language]);
 
   // The label belongs to the editor session, like its document; a language switch remounts the editor.
