@@ -1,0 +1,7 @@
+.locale-switch{display:inline-flex;border:1px solid #e6e9e2;background:#fcfcfa;border-radius:7px;padding:2px;gap:2px}
+.locale-switch button{border:0;background:transparent;color:#7d877d;font:500 12px 'DM Mono',monospace;letter-spacing:.4px;border-radius:5px;padding:6px 9px;cursor:pointer;transition:background .18s,color .18s}
+.locale-switch button:hover{background:#f1f4ee;color:#3f7256}
+.locale-switch button[aria-pressed='true']{background:#e7efe4;color:#356a4c}
+.locale-switch button:focus-visible{outline:2px solid #78a580;outline-offset:1px}
+@media(max-width:960px){.topbar .locale-switch{display:none}}
+@media(max-width:720px){.locale-switch{padding:2px}.locale-switch button{padding:6px 7px;font-size:11px}}

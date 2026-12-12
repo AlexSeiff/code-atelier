@@ -1,11 +1,21 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { i18n } from './i18n/config';
 import './styles.css';
 import './improvements.css';
 import './readability.css';
 import './curriculum.css';
 import './beginner-playground.css';
+import './locale-switch.css';
+
+function syncDocument() {
+  document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language;
+  document.title = i18n.t('app.meta.title');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', i18n.t('app.meta.description'));
+}
+syncDocument();
+i18n.on('languageChanged', syncDocument);
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
