@@ -6,3 +6,6 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+# Local AI assistant skills (installed with uipro init)
+.opencode/
