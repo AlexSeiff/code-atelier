@@ -1,0 +1,49 @@
+/* Badge tints sit on the soft green theme; text colours keep at least 4.5:1 contrast. */
+.cli-guide{--safe-bg:#e3f0e6;--safe-ink:#2c5f40;--caution-bg:#fbefd9;--caution-ink:#74490f;--danger-bg:#f8e1de;--danger-ink:#962c21}
+.cli-section{margin-bottom:38px}
+.cli-section>h2,.cli-quiz-head h2{font-size:21px;margin:0 0 14px}
+.cli-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+.cli-filters{display:flex;flex-wrap:wrap;gap:6px}
+.cli-filters button{border:1px solid var(--line);background:#fdfdfa;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+.cli-filters button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.cli-filters button:focus-visible,.cli-card-toggle:focus-visible,.cli-choices button:focus-visible,.cli-search input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.cli-search{display:grid;gap:4px;font-size:12px;color:#5f675e}
+.cli-search input{border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-width:240px;background:#fff}
+.cli-count{font-size:12px;color:#5f675e;margin:4px 0 12px}
+.cli-list,.cli-scenarios{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cli-card{background:#fdfdfa;border:1px solid #e5e9e2;border-left:4px solid var(--safe-ink);border-radius:9px;padding:12px 16px}
+.cli-card.risk-caution{border-left-color:#c9892c}
+.cli-card.risk-danger{border-left-color:var(--danger-ink)}
+.cli-card h3{margin:0;font-size:inherit}
+.cli-card-toggle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer}
+.cli-card-toggle code,.cli-proposed code{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.cli-chevron{margin-left:auto;font-size:18px;color:var(--muted)}
+.cli-badge{flex:none;font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:2px 9px}
+.badge-safe{background:var(--safe-bg);color:var(--safe-ink)}
+.badge-caution{background:var(--caution-bg);color:var(--caution-ink)}
+.badge-danger{background:var(--danger-bg);color:var(--danger-ink)}
+.cli-does{margin:6px 0 0;font-size:14px;line-height:1.55;color:#3d453c}
+.cli-panel{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.cli-panel h4{margin:10px 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5f675e}
+.cli-panel p{margin:0;font-size:14px;line-height:1.55}
+.cli-check{background:var(--pale);border-radius:7px;padding:2px 12px 10px;margin-top:10px}
+.cli-empty{font-size:14px;color:#5f675e}
+.cli-quiz-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px}
+.cli-score{font-weight:600;color:var(--green);margin:0}
+.cli-scenario{background:#fdfdfa;border:1px solid #e5e9e2;border-radius:9px;padding:14px 16px}
+.cli-scenario h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#5f675e}
+.cli-scenario>p{margin:0 0 8px;font-size:14px;line-height:1.55}
+.cli-proposed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f1f3ee;border-radius:7px;padding:8px 10px}
+.cli-proposed span{font-size:12px;color:#5f675e}
+.cli-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cli-choices button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 14px;font-size:14px;cursor:pointer}
+.cli-choices button[aria-disabled="true"]{cursor:default}
+.cli-choices button[aria-disabled="true"]:not([aria-pressed="true"]){color:#6b7369}
+.cli-choices button.correct{background:var(--safe-bg);border-color:var(--safe-ink);color:var(--safe-ink)}
+.cli-choices button.incorrect{background:var(--danger-bg);border-color:var(--danger-ink);color:var(--danger-ink)}
+.cli-feedback{margin-top:10px;border-radius:7px;padding:8px 12px;font-size:14px;line-height:1.55}
+.cli-feedback p{margin:0}
+.cli-feedback.correct{background:var(--safe-bg);color:#1f4a31}
+.cli-feedback.incorrect{background:var(--danger-bg);color:#7a231a}
+.cli-feedback .outline-button{margin-top:8px}
+@media(max-width:720px){.cli-search input{min-width:0;width:100%}.cli-search{width:100%}}

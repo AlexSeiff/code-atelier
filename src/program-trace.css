@@ -13,3 +13,11 @@
 .program-trace .trace-actions, .program-trace details { margin-top: 14px; }
 .program-trace summary { cursor: pointer; }
 .language-route { list-style-position: inside; padding: 0; }
+.trace-source mark { background: #f3dd8f; color: inherit; border-radius: 2px; padding: 0 1px; }
+.trace-source .trace-skipped { opacity: .45; text-decoration: line-through; text-decoration-color: #8a9686; }
+.trace-states b { white-space: pre-line; overflow-wrap: anywhere; }
+.trace-iteration { border: 2px solid #315d39; }
+.trace-phases { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 10px; }
+.trace-phases li { padding: 4px 10px; border: 1px solid #c9d6cb; border-radius: 4px; font: 600 12px 'DM Mono', monospace; color: #53644f; }
+.trace-phases li + li::before { content: '→ '; color: #8a9686; }
+.trace-phases [aria-current] { border-color: #315d39; background: #cfe3cb; color: #1f3d25; }

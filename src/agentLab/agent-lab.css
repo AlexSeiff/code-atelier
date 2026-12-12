@@ -1,0 +1,57 @@
+.agent-lab { font-size: 14px; line-height: 1.6; color: #39433a; }
+.agent-tabs { display: flex; gap: 4px; border-bottom: 1px solid #dfe5dd; margin-bottom: 22px; }
+.agent-tabs [role="tab"] { border: 0; border-bottom: 3px solid transparent; background: none; padding: 10px 14px; font-size: 14px; color: #5f6b60; cursor: pointer; margin-bottom: -1px; }
+.agent-tabs [role="tab"][aria-selected="true"] { border-bottom-color: #427453; color: #2d4f38; font-weight: 600; }
+.agent-tabs [role="tab"]:focus-visible { outline: 2px solid #427453; outline-offset: 2px; }
+.agent-panel-lead { margin: 0 0 16px; color: #5f6b60; }
+
+.agent-session-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.agent-session-picker .outline-button { font-size: 13px; padding: 9px 12px; white-space: normal; text-align: left; }
+.agent-session-picker [aria-pressed="true"] { background: #eaf1e9; border-color: #9bb99c; color: #2d4f38; font-weight: 600; }
+.agent-session-number { font-family: 'DM Mono', monospace; color: #87968a; margin-right: 8px; }
+
+.agent-session { border: 1px solid #e0e6dd; border-radius: 9px; background: #fdfdfa; padding: 20px; }
+.agent-session-head h2 { font: 600 20px/1.3 Manrope, sans-serif; margin: 4px 0 12px; color: #2d362e; }
+.agent-fictional { margin: 0; font: 500 11px 'DM Mono', monospace; letter-spacing: .6px; color: #87968a; }
+.agent-task { background: #edf3eb; border-left: 3px solid #84a384; border-radius: 0 6px 6px 0; padding: 10px 14px; }
+.agent-task p { margin: 4px 0 0; }
+.agent-progress { font: 500 12px 'DM Mono', monospace; color: #5f6b60; margin: 16px 0 10px; }
+
+.agent-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.agent-step { border: 1px solid #e6e9e2; border-left: 4px solid #cfd8cc; border-radius: 6px; padding: 12px 14px; background: #fff; }
+.agent-step.active { border-left-color: #427453; box-shadow: 0 4px 14px #3544330d; }
+.agent-step.critical { border-left-color: #d08a5a; }
+.agent-step-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.agent-step-number { font: 600 12px 'DM Mono', monospace; color: #87968a; }
+.agent-tool { font: 12px 'DM Mono', monospace; background: #eef2ec; color: #45604c; border-radius: 4px; padding: 2px 7px; }
+.agent-critical { font-size: 12px; font-weight: 600; color: #8d4f2c; background: #f8e9df; border-radius: 4px; padding: 2px 7px; }
+.agent-action { margin: 8px 0; }
+.agent-command, .agent-output { margin: 6px 0; padding: 10px 12px; border-radius: 5px; font: 13px/1.6 Consolas, 'Cascadia Code', 'DM Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-command { background: #1e1e1e; color: #dcdcaa; }
+.agent-output { background: #f2f4ef; color: #3f4b41; }
+.agent-change { margin: 8px 0 0; }
+.agent-check { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e0d3c7; }
+.agent-check h3 { font: 600 15px Manrope, sans-serif; margin: 6px 0 10px; }
+.agent-check .answer-option { font-size: 14px; padding: 9px 11px; }
+.agent-feedback { min-height: 1em; margin: 10px 0 0; }
+
+.agent-wrapup { margin-top: 18px; padding: 16px 18px; background: #f2eee6; border-radius: 8px; }
+.agent-wrapup h3 { font: 600 16px Manrope, sans-serif; margin: 0 0 6px; color: #5d4733; }
+.agent-wrapup h3 + ul { margin-top: 0; }
+.agent-wrapup ul { padding-left: 20px; margin: 0 0 14px; }
+.agent-score { margin: 0; font-weight: 600; }
+.agent-step-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.agent-step-actions button { font-size: 14px; }
+.agent-step-actions button:disabled { opacity: .5; cursor: default; }
+
+.agent-patterns { display: grid; gap: 10px; }
+.agent-pattern { border: 1px solid #e0e6dd; border-radius: 8px; background: #fdfdfa; }
+.agent-pattern summary { cursor: pointer; padding: 14px 16px; font: 600 16px Manrope, sans-serif; color: #2d362e; }
+.agent-pattern[open] summary { border-bottom: 1px solid #ebeee8; }
+.agent-pattern-body { padding: 4px 16px 16px; }
+.agent-pattern-body h3 { font: 600 14px Manrope, sans-serif; margin: 16px 0 4px; }
+.agent-pattern-body ul { margin: 0; padding-left: 20px; }
+.agent-snippets { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.agent-snippet { margin: 0; min-width: 0; }
+.agent-snippet figcaption { font: 500 12px 'DM Mono', monospace; letter-spacing: .6px; color: #5f6b60; margin-bottom: 4px; }
+.agent-snippet .syntax-block { border-radius: 6px; font-size: 13px; padding: 14px; }

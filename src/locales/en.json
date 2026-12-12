@@ -14,7 +14,11 @@
       "overview": "Overview",
       "paths": "Learning paths",
       "lab": "Practice lab",
-      "notes": "My notes"
+      "notes": "My notes",
+      "vocab": "Vocabulary",
+      "diff": "Diff reviewer",
+      "agent": "Agent lab",
+      "cli": "CLI guide"
     },
     "breadcrumb": {
       "area": "Learning space"
@@ -247,7 +251,7 @@
     "playground": {
       "aria": "Interactive mini exercise",
       "kicker": "MINI EXERCISE",
-      "footnote": "A preview to trace along — the code is not executed.",
+      "footnote": "A preview to trace along — it does not run the code.",
       "footnoteSql": "The table holds three sample rows.",
       "footnoteCode": "The preview shows only this small code idea.",
       "defaults": {
@@ -343,6 +347,192 @@
         "hideExplanation": "Hide explanation"
       },
       "output": "RESULT"
+    },
+    "trace2": {
+      "step": "Step {{step}}/{{total}}",
+      "state": "State",
+      "loop": "Loop counter",
+      "iteration": "Round i = {{i}}",
+      "phases": "Order of evaluation"
+    },
+    "predict": {
+      "question": "What does the program print?",
+      "label": "Your prediction",
+      "check": "Check prediction",
+      "hint": "Predict first, then try it out.",
+      "correct": "Correct — exactly right.",
+      "wrong": "Not quite — take a look at the result.",
+      "yours": "Your prediction",
+      "actual": "Actual output",
+      "reset": "New prediction"
+    },
+    "sandbox": {
+      "title": "Try it yourself",
+      "editor": "Code to try out",
+      "run": "Run",
+      "reset": "Reset code",
+      "console": "CONSOLE",
+      "running": "Running …",
+      "empty": "No output.",
+      "timeout": "No response after 2 seconds. The run was stopped – check whether a loop never ends.",
+      "note": "Your code runs isolated in a browser sandbox, without access to this page or your data."
+    },
+    "errors": {
+      "kicker": "ERROR TRAINER",
+      "title": "Which line causes the error?",
+      "progress": "Exercise {{current}} of {{total}} · Click the line with the cause.",
+      "message": "Error message",
+      "code": "Code lines",
+      "line": "Line {{line}}",
+      "correct": "Correct, line {{line}}.",
+      "wrong": "Not line {{line}}.",
+      "fix": "SMALLEST FIX",
+      "deleteLine": "Delete line {{line}}.",
+      "next": "Next exercise"
+    },
+    "vocab": {
+      "eyebrow": "VOCABULARY · {{language}}",
+      "title": "Syntax vocabulary",
+      "lead": "Short cards on the building blocks from the lessons. What you know well comes back less often.",
+      "storageError": "Your progress could not be fully read or saved. Damaged entries were skipped.",
+      "dueCount": "Due today: {{due}} of {{total}} cards",
+      "boxesAria": "Cards per box",
+      "box": "Box {{box}}",
+      "reveal": "Show answer",
+      "revealKey": "Space",
+      "known": "Got it",
+      "again": "Again",
+      "doneTitle": "All done for today",
+      "doneText": "The next card is due on {{date}}.",
+      "queueTitle": "Up today",
+      "help": "Keyboard: Space or Enter shows the answer, 1 means “Got it”, 2 means “Again”. Cards you know move up one box and come back after 1, 2, 4, 8 or 16 days. With “Again” the card goes back to box 1 and is due tomorrow."
+    },
+    "diff": {
+      "eyebrow": "REVIEW AI CHANGES",
+      "title": "What does this diff really change?",
+      "lead": "AI assistants often change more than they say. Find the lines that change behaviour and separate them from purely cosmetic edits.",
+      "modeAria": "Mode",
+      "modeExercises": "Exercises",
+      "modeOwn": "Review your own diff",
+      "languageLabel": "Language",
+      "exerciseCount": "EXERCISE {{index}} OF {{total}}",
+      "next": "Next exercise",
+      "instructions": "Select every changed line that changes behaviour. Leave renames, formatting and comments unmarked.",
+      "before": "Before",
+      "after": "After",
+      "row": "Line {{number}}",
+      "noLine": "no line",
+      "changesBehavior": "changes behaviour",
+      "check": "Check",
+      "score": "{{correct}} of {{total}} changes classified correctly",
+      "success": "All correct: you found every line that changes behaviour.",
+      "missedHint": "At least one line changes behaviour, but you did not mark it.",
+      "falseAlarmHint": "At least one marked line is only cosmetic: it changes names, formatting or comments, but not behaviour.",
+      "pattern": "Pattern: {{pattern}}",
+      "feedback": {
+        "hit": "Correct: changes behaviour",
+        "missed": "Missed: this line changes behaviour",
+        "falseAlarm": "Only cosmetic: does not change behaviour",
+        "cosmetic": "Correct: only cosmetic"
+      },
+      "patterns": {
+        "swallowed": "Swallowed errors",
+        "silentDefault": "Silent default changes",
+        "boundary": "Changed boundary",
+        "shadowed": "Shadowed name",
+        "unchecked": "Unchecked input",
+        "dependency": "Unchecked dependency"
+      },
+      "own": {
+        "label": "Paste a unified diff",
+        "hint": "For example the output of git diff. Your diff stays in this browser; only your answers are saved.",
+        "example": "Insert example",
+        "clear": "Clear",
+        "empty": "No hunk found. A unified diff needs at least one line starting with @@.",
+        "unnamed": "Unnamed file",
+        "checklist": "Checklist",
+        "checklistLead": "Answer these questions before you accept the change. Your answers are saved for exactly this diff.",
+        "storageError": "Your answers could not be saved. Copy them before you close this page.",
+        "questions": {
+          "behavior": "Which lines change behaviour?",
+          "assumptions": "What assumptions does the change make?",
+          "edgeCases": "Which edge cases are missing?",
+          "test": "Which test would catch the bug?"
+        }
+      }
+    },
+    "agent": {
+      "eyebrow": "WATCH AGENTS AT WORK",
+      "title": "Agent lab",
+      "lead": "Follow fictional coding-agent sessions step by step and learn to spot typical patterns in AI-written code.",
+      "tabsAria": "Agent lab sections",
+      "tabs": {
+        "sessions": "Sessions",
+        "patterns": "Patterns"
+      },
+      "sessions": {
+        "pickerAria": "Choose a session",
+        "fictional": "FICTIONAL SESSION · PATHS AND OUTPUT ARE EXAMPLES",
+        "task": "Task",
+        "progress": "Step {{step}} of {{total}}",
+        "wrapProgress": "Wrap-up",
+        "logAria": "Session log",
+        "critical": "Critical step",
+        "command": "Command",
+        "output": "Output",
+        "change": "Result:",
+        "check": "CHECK",
+        "correct": "Correct.",
+        "incorrect": "Not quite.",
+        "missedTitle": "What did the agent miss?",
+        "demandTitle": "What a review should have demanded",
+        "score": "{{correct}} of {{total}} checks answered correctly.",
+        "next": "Next step",
+        "back": "Previous step",
+        "restart": "Start over"
+      },
+      "patterns": {
+        "lead": "Before shows what an agent often delivers. After shows how it should look after review.",
+        "before": "Before",
+        "after": "After",
+        "signs": "How to spot it",
+        "snippetAria": "{{label}}: {{name}}"
+      }
+    },
+    "cli": {
+      "eyebrow": "COMMAND LINE / AI AGENTS",
+      "title": "CLI guide",
+      "lead": "An agent wants to run something in the terminal? Look up what the command does, what it can destroy and what to check first.",
+      "referenceHeading": "Look up commands",
+      "filterAria": "Filter by risk",
+      "filterAll": "All ({{number}})",
+      "filterRisk": "{{label}} ({{number}})",
+      "risk": {
+        "safe": "Safe",
+        "caution": "Caution",
+        "danger": "Dangerous"
+      },
+      "searchLabel": "Search commands",
+      "searchPlaceholder": "e.g. git, delete, Windows",
+      "resultCount": "{{shown}} of {{total}} commands",
+      "empty": "No command matches your filter.",
+      "destroys": "What it can destroy or leak",
+      "check": "Check first",
+      "windows": "On Windows",
+      "quiz": {
+        "heading": "Would you allow this?",
+        "lead": "An agent proposes a command. Decide whether to allow it, check it first or deny it.",
+        "score": "{{score}} of {{total}} correct",
+        "scenario": "Scenario {{number}}",
+        "proposed": "Proposed command:",
+        "choicesAria": "Your decision for scenario {{number}}",
+        "allow": "Allow",
+        "check": "Check first",
+        "deny": "Deny",
+        "correct": "Correct.",
+        "incorrect": "Not quite.",
+        "retry": "Try again"
+      }
     }
   }
 }

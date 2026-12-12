@@ -1,0 +1,58 @@
+.diff-page{--diff-bg:#1e1e1e;--diff-del:#4b1f22;--diff-add:#1d3d27;--diff-del-mark:#f1a3a3;--diff-add-mark:#9fdcab}
+.diff-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.diff-controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.diff-modes{display:inline-flex;border:1px solid #c9d4c6;border-radius:7px;overflow:hidden}
+.diff-modes button{border:0;background:#fbfcf9;color:#3d5a44;padding:9px 14px;font-size:14px;cursor:pointer}
+.diff-modes button+button{border-left:1px solid #c9d4c6}
+.diff-modes button[aria-pressed="true"]{background:#2f5c40;color:#fff;font-weight:600}
+.diff-language{display:flex;align-items:center;gap:8px;font-size:14px;color:#3b463c}
+.diff-language select{font-size:14px;padding:6px 8px;border:1px solid #c9d4c6;border-radius:5px;background:#fff;color:#202720}
+.diff-page button:focus-visible,.diff-page select:focus-visible,.diff-page textarea:focus-visible{outline:3px solid #2f6fb3;outline-offset:2px}
+.diff-scenario-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.diff-scenario-bar h2{font:600 22px Manrope,sans-serif;margin:4px 0 0;color:#242c25}
+.diff-count{font:500 12px 'DM Mono',monospace;letter-spacing:.8px;color:#5c675d}
+.diff-scenario-bar .outline-button,.diff-own .outline-button{font-size:14px;padding:9px 12px}
+.diff-instructions,.diff-hint{font-size:14px;line-height:1.6;color:#4a554b;margin:12px 0}
+.diff-head{display:grid;grid-template-columns:76px 1fr 1fr;gap:0;font:600 12px 'DM Mono',monospace;color:#4a554b;padding:0 0 6px}
+.diff-table{list-style:none;margin:0;padding:0;border:1px solid #3c3c3c;border-radius:8px;overflow:hidden;background:var(--diff-bg)}
+.diff-line+.diff-line{border-top:1px solid #2c2c2c}
+.diff-row{display:grid;grid-template-columns:76px 1fr 1fr;width:100%;align-items:stretch;background:var(--diff-bg);color:#d4d4d4;text-align:left;font:14px/1.6 Consolas,'Cascadia Code','DM Mono',monospace;position:relative}
+button.diff-row{border:0;padding:0;cursor:pointer;border-left:4px solid transparent}
+div.diff-row{border-left:4px solid transparent}
+button.diff-row:hover .diff-cell{filter:brightness(1.18)}
+button.diff-row.is-marked{border-left-color:#f0b35a;box-shadow:inset 0 0 0 2px #f0b35a}
+.diff-number{padding:6px 8px;color:#a8a8a8;font-size:12px;white-space:nowrap;border-right:1px solid #333}
+.diff-cell{display:block;padding:6px 10px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.diff-after{border-left:1px solid #333}
+.diff-code{font:inherit;background:transparent;color:inherit}
+.diff-change .diff-before:not(.diff-gap),.diff-delete .diff-before{background:var(--diff-del);box-shadow:inset 3px 0 0 var(--diff-del-mark)}
+.diff-change .diff-after:not(.diff-gap),.diff-insert .diff-after{background:var(--diff-add);box-shadow:inset 3px 0 0 var(--diff-add-mark)}
+.diff-gap{background:repeating-linear-gradient(135deg,#262626 0 6px,#2e2e2e 6px 12px)}
+.diff-line-numbers{display:flex;gap:6px}.diff-line-numbers>span{min-width:3ch;text-align:right}
+.diff-mark{grid-column:1/-1;justify-self:end;margin:0 8px 6px;font:600 11px 'DM Sans',sans-serif;background:#f0b35a;color:#1e1e1e;border-radius:4px;padding:1px 6px}
+.diff-feedback{margin:0;padding:6px 12px 6px 84px;font-size:13px;background:#fbfcf9}
+.diff-feedback.is-correct{color:#245c33}
+.diff-feedback.is-wrong{color:#8f2f1d}
+.diff-status:empty{display:none}
+.diff-result{margin-top:18px;padding:16px 18px;border-radius:8px;border:1px solid #e0c4b8;background:#fbf3ef;color:#4f3328;font-size:14px;line-height:1.6}
+.diff-result.is-success{border-color:#a9c9ab;background:#eef6ec;color:#22462b}
+.diff-result p{margin:0 0 8px}.diff-result p:last-child{margin:0}
+.diff-score{font-weight:700}
+.diff-pattern{font-weight:600}
+.diff-label{display:block;font:600 16px Manrope,sans-serif;color:#242c25}
+.diff-input{width:100%;min-height:200px;font:14px/1.5 Consolas,'Cascadia Code','DM Mono',monospace;padding:12px;border:1px solid #b9c6b5;border-radius:7px;background:#fff;color:#202720;resize:vertical}
+.diff-file{margin-top:22px}
+.diff-file-name{font:600 16px 'DM Mono',monospace;color:#2d362e;margin:0 0 8px;overflow-wrap:anywhere}
+.diff-hunk{margin-bottom:14px}
+.diff-hunk-header{font:13px 'DM Mono',monospace;color:#3f5f86;margin:0 0 6px}
+.diff-checklist{margin-top:26px;padding:18px;border:1px solid #ccd7c5;border-radius:8px;background:#fdfdfa}
+.diff-checklist h2{font:600 18px Manrope,sans-serif;margin:0}
+.diff-question{display:grid;gap:6px;margin-top:14px;font-size:14px;font-weight:600;color:#2f3a30}
+.diff-question textarea{min-height:70px;font:14px/1.5 'DM Sans',sans-serif;padding:8px 10px;border:1px solid #b9c6b5;border-radius:6px;background:#fff;color:#202720;resize:vertical}
+@media(max-width:720px){
+  .diff-head{display:none}
+  .diff-row{grid-template-columns:1fr}
+  .diff-number{border-right:0;border-bottom:1px solid #333}
+  .diff-after{border-left:0}
+  .diff-feedback{padding-left:12px}
+}

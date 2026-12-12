@@ -1,0 +1,22 @@
+.error-trainer{margin:22px 0;padding:16px;border:1px solid #d5e0d0;border-radius:9px;background:#f2f6ef;color:#26372a;display:grid;gap:12px}
+.error-trainer-head{display:grid;gap:5px}
+.error-trainer-head span{font:600 10px 'DM Mono',monospace;letter-spacing:1px;color:#648060}
+.error-trainer-head strong{font:600 17px Manrope,sans-serif}
+.error-trainer-head small{font-size:12px;color:#667563}
+.error-message{margin:0;padding:12px;border-left:3px solid #b5523b;border-radius:0 5px 5px 0;background:#2a2421;color:#f3ddd6;font:12px/1.55 'DM Mono',monospace;white-space:pre;overflow-x:auto}
+.error-message:focus-visible{outline:2px solid #427453;outline-offset:2px}
+.error-lines{list-style:none;margin:0;padding:0;display:grid;gap:3px;border:1px solid #d1dccb;border-radius:5px;background:#fff;padding:6px;overflow-x:auto}
+.error-lines button{display:flex;align-items:baseline;gap:12px;width:100%;min-height:30px;border:1px solid transparent;border-radius:4px;background:transparent;padding:4px 8px;text-align:left;color:#253227;cursor:pointer}
+.error-lines button:hover{background:#eef3eb;border-color:#d1dccb}
+.error-lines button:focus-visible{outline:2px solid #427453;outline-offset:1px}
+.error-lines button.correct{background:#e3efdf;border-color:#517e54}
+.error-lines button.incorrect{background:#f8e9e5;border-color:#c07a68}
+.error-line-number{min-width:18px;text-align:right;font:11px 'DM Mono',monospace;color:#82907d}
+.error-lines code{font:13px/1.5 'DM Mono',monospace;white-space:pre;tab-size:4}
+.error-feedback p{margin:0;font-size:14px;line-height:1.6}
+.error-fix{display:grid;gap:5px;margin-top:10px;padding:10px 12px;border-left:3px solid #7d9d76;border-radius:0 5px 5px 0;background:#e8efe4}
+.error-fix span{font:600 10px 'DM Mono',monospace;letter-spacing:.8px;color:#778574}
+.error-fix code{font:600 13px/1.5 'DM Mono',monospace;color:#345d3c;white-space:pre;overflow-x:auto;tab-size:4}
+.error-fix em{font-style:normal;font-size:14px;color:#345d3c}
+.error-next{justify-self:start}
+@media(max-width:600px){.error-trainer{padding:12px}.error-message{font-size:11px}.error-lines code{font-size:12px}}

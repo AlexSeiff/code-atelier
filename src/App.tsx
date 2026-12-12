@@ -7,6 +7,11 @@ import { ProgramTrace } from './ProgramTrace';
 import { findSavedLesson, lessonKey } from './curriculum';
 import { useCurriculum } from './i18n/curriculum';
 import { LocaleSwitch } from './i18n/LocaleSwitch';
+import { ErrorTrainer } from './errorTrainer/ErrorTrainer';
+import { VocabTrainer } from './vocab/VocabTrainer';
+import { DiffReviewer } from './aiDiff/DiffReviewer';
+import { AgentLab } from './agentLab/AgentLab';
+import { CliGuide } from './cliGuide/CliGuide';
 
 const NotesEditor = lazy(() => import('./NotesEditor').then(module => ({ default: module.NotesEditor })));
 const PracticeLab = lazy(() => import('./PracticeLab').then(module => ({ default: module.PracticeLab })));
@@ -26,6 +31,10 @@ const navigation = [
   ['◫', 'Overview'],
   ['◎', 'Learning paths'],
   ['⌘', 'Practice lab'],
+  ['✦', 'Vocabulary'],
+  ['±', 'AI diff'],
+  ['⟳', 'Agent lab'],
+  ['›_', 'CLI guide'],
   ['▤', 'My notes'],
 ] as const;
 const sequenceKeys = ['values', 'traces', 'conditions', 'functions', 'linking', 'changes'] as const;
@@ -64,7 +73,11 @@ export default function App() {
     page === 'Overview' ? t('app.nav.overview')
       : page === 'Learning paths' ? t('app.nav.paths')
         : page === 'Practice lab' ? t('app.nav.lab')
-          : t('app.nav.notes');
+          : page === 'Vocabulary' ? t('app.nav.vocab')
+            : page === 'AI diff' ? t('app.nav.diff')
+              : page === 'Agent lab' ? t('app.nav.agent')
+                : page === 'CLI guide' ? t('app.nav.cli')
+                  : t('app.nav.notes');
   const activeNavLabel = navLabel(activeNav);
   const tracks = useCurriculum(language.name);
   const track = tracks[activeTrack];
@@ -240,6 +253,10 @@ export default function App() {
           </article>)}</div>
         </section>}
         {activeNav === 'Practice lab' && <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><PracticeLab key={language.name} language={language.name} /></Suspense>}
+        {activeNav === 'Vocabulary' && <VocabTrainer language={language.name} />}
+        {activeNav === 'AI diff' && <DiffReviewer language={language.name} />}
+        {activeNav === 'Agent lab' && <AgentLab />}
+        {activeNav === 'CLI guide' && <CliGuide />}
         {activeNav === 'My notes' && <section className="alternate-page"><h1>{t('app.notes.title')}</h1>
           {savedNotes.length ? savedNotes.map(([key, text]) => {
             const entry = findSavedLesson(key);
@@ -268,12 +285,13 @@ export default function App() {
         <div className="insight-box"><div><strong>{t('app.lesson.why')}</strong><p>{lesson.why}</p></div></div>
         <div className="code-example"><div className="code-head"><span>{t('app.lesson.example')}</span><span>{language.name}</span></div><CodeBlock code={lesson.code} language={language.name} /></div>
         {lesson.codeNote && <p className="code-context">{lesson.codeNote}</p>}
-        {activeTrack === 0 && lessonIndex === 0 && <ProgramTrace key={language.name} language={language.name} code={lesson.code} />}
+        {activeTrack === 0 && <ProgramTrace key={`${currentKey}:trace`} language={language.name} code={lesson.code} lessonId={lesson.id} />}
         {activeTrack === 0 && <BeginnerPlayground key={currentKey} language={language.name} lesson={lesson} />}
         <section className="exercise-block"><div className="exercise-label">{t('app.lesson.question')}</div><h3>{lesson.question}</h3>
           <div className="answer-list">{lesson.choices.map((choice, i) => <button key={choice} aria-pressed={selectedAnswer === i} className={`answer-option ${selectedAnswer === i ? (i === lesson.answer ? 'correct' : 'incorrect') : ''}`} onClick={() => setSelectedAnswer(i)}>{choice}</button>)}</div>
           {selectedAnswer !== null && <p role="status" className="quiz-feedback">{selectedAnswer === lesson.answer ? t('app.lesson.correct') : t('app.lesson.incorrect')}{lesson.feedback}</p>}
         </section>
+        <ErrorTrainer key={`errors:${currentKey}`} language={language.name} lessonId={lesson.id} />
         <div className="challenge-box"><span className="challenge-label">{t('app.lesson.challenge')}</span><p>{lesson.task}</p></div>
         <Suspense fallback={<p role="status">{t('app.lab.loading')}</p>}><NotesEditor key={`${currentKey}:${i18n.language}`} value={notes[currentKey] ?? lesson.starter} language={language.name} onChange={updateNote} /></Suspense>
         <p className="note-hint">{t('app.lesson.hint')}</p>

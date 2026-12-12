@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { curricula } from './curriculum';
+import { getTraceScript, type TraceScript } from './traceScripts';
 import './program-trace.css';
 
-export function ProgramTrace({ language, code }: { language: string; code: string }) {
+/**
+ * Renders a step-by-step trace when one exists for this language and lesson:
+ * the first lesson of every language keeps its original "How does Ada get into the result?" trace;
+ * further lessons use the scripts in src/traceScripts. Returns null otherwise.
+ */
+export function ProgramTrace({ language, code, lessonId }: { language: string; code: string; lessonId: string }) {
+  const { i18n } = useTranslation();
+  if (curricula[language]?.[0]?.lessons[0]?.id === lessonId) return <FirstLessonTrace language={language} code={code} />;
+  const script = getTraceScript(language, lessonId, i18n.resolvedLanguage ?? i18n.language);
+  if (!script) return null;
+  return <ScriptedTrace language={language} code={code} script={script} />;
+}
+
+function FirstLessonTrace({ language, code }: { language: string; code: string }) {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const sql = language === 'SQL';
   const lines = code.split('\n');
   const assignment = lines.findIndex(line => line.includes('Ada'));
   const selectedLine = step === 0 ? -1 : assignment + (sql ? 0 : step - 1);
-  const route = t(`app.trace.routes.${language}`, { returnObjects: true }) as string[];
   const captions = sql
     ? [t('app.trace.sqlCaptions.ready'), t('app.trace.sqlCaptions.select'), t('app.trace.sqlCaptions.alias')]
     : [t('app.trace.codeCaptions.idle'), t('app.trace.codeCaptions.bind'), t('app.trace.codeCaptions.output')];
@@ -29,12 +43,59 @@ export function ProgramTrace({ language, code }: { language: string; code: strin
           : <b>{step === 2 ? 'Ada' : '—'}</b>}</div>
       </div>
     </div>
-    <div className="trace-actions">
-      <button className="outline-button" disabled={step === 0} onClick={() => setStep(step - 1)}>{t('app.trace.back')}</button>
-      <button className="outline-button" disabled={step === 2} onClick={() => setStep(step + 1)}>{t('app.trace.next')}</button>
-    </div>
-    <details><summary>{t('app.trace.how', { language })}</summary>
-      <ol className="language-route">{route.map(stage => <li key={stage}>{stage}</li>)}</ol>
-    </details>
+    <TraceControls step={step} last={2} onStep={setStep} />
+    <LanguageRoute language={language} />
   </section>;
+}
+
+function ScriptedTrace({ language, code, script }: { language: string; code: string; script: TraceScript }) {
+  const { t } = useTranslation();
+  const [step, setStep] = useState(0);
+  const sql = language === 'SQL';
+  const lines = code.split('\n');
+  const current = script.steps[step];
+  return <section className="program-trace" aria-label={t('app.trace.aria')}>
+    <h3>{script.title}</h3>
+    {script.phases && <ol className="trace-phases" aria-label={t('app.trace2.phases')}>
+      {script.phases.map(phase => <li key={phase} aria-current={current.phase === phase ? 'step' : undefined}>{phase}</li>)}
+    </ol>}
+    <div className="trace-source">{lines.map((line, i) =>
+      <div key={i} aria-current={current.line === i ? 'step' : undefined} className={current.skip?.includes(i) ? 'trace-skipped' : undefined}>
+        <span aria-hidden="true">{i + 1}</span><code>{current.line === i ? <Focused line={line} focus={current.focus} /> : line}</code>
+      </div>)}</div>
+    <div aria-live="polite">
+      <p>{t('app.trace2.step', { step: step + 1, total: script.steps.length })} · {current.caption}</p>
+      <div className="trace-states">
+        {current.iteration !== undefined && <div className="trace-iteration"><small>{t('app.trace2.loop')}</small><b>{t('app.trace2.iteration', { i: current.iteration })}</b></div>}
+        <div className="trace-state"><small>{t('app.trace2.state')}</small><b>{current.state}</b></div>
+        <span aria-hidden="true">→</span>
+        <div className="trace-output"><small>{sql ? t('app.trace.resultTable') : t('app.trace.output')}</small><b>{current.output ?? '—'}</b></div>
+      </div>
+    </div>
+    <TraceControls step={step} last={script.steps.length - 1} onStep={setStep} />
+    <LanguageRoute language={language} />
+  </section>;
+}
+
+/** Marks the part of the line the current step is about; falls back to the plain line. */
+function Focused({ line, focus }: { line: string; focus?: string }) {
+  const at = focus ? line.indexOf(focus) : -1;
+  if (!focus || at < 0) return <>{line}</>;
+  return <>{line.slice(0, at)}<mark>{focus}</mark>{line.slice(at + focus.length)}</>;
+}
+
+function TraceControls({ step, last, onStep }: { step: number; last: number; onStep: (step: number) => void }) {
+  const { t } = useTranslation();
+  return <div className="trace-actions">
+    <button className="outline-button" disabled={step === 0} onClick={() => onStep(step - 1)}>{t('app.trace.back')}</button>
+    <button className="outline-button" disabled={step === last} onClick={() => onStep(step + 1)}>{t('app.trace.next')}</button>
+  </div>;
+}
+
+function LanguageRoute({ language }: { language: string }) {
+  const { t } = useTranslation();
+  const route = t(`app.trace.routes.${language}`, { returnObjects: true }) as string[];
+  return <details><summary>{t('app.trace.how', { language })}</summary>
+    <ol className="language-route">{route.map(stage => <li key={stage}>{stage}</li>)}</ol>
+  </details>;
 }

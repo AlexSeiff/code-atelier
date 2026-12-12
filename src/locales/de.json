@@ -14,7 +14,11 @@
       "overview": "Übersicht",
       "paths": "Lernpfade",
       "lab": "Übungslabor",
-      "notes": "Meine Notizen"
+      "notes": "Meine Notizen",
+      "vocab": "Vokabeln",
+      "diff": "Diff-Betrachter",
+      "agent": "Agent-Labor",
+      "cli": "CLI-Wörterbuch"
     },
     "breadcrumb": {
       "area": "Lernbereich"
@@ -247,7 +251,7 @@
     "playground": {
       "aria": "Interaktive Mini-Übung",
       "kicker": "MINI-ÜBUNG",
-      "footnote": "Vorschau zum Nachvollziehen — der Code wird nicht ausgeführt.",
+      "footnote": "Vorschau zum Nachvollziehen — sie führt den Code nicht aus.",
       "footnoteSql": "Die Tabelle enthält drei Beispieldatensätze.",
       "footnoteCode": "Die Vorschau zeigt nur diese kleine Codeidee.",
       "defaults": {
@@ -343,6 +347,192 @@
         "hideExplanation": "Erklärung ausblenden"
       },
       "output": "ERGEBNIS"
+    },
+    "trace2": {
+      "step": "Schritt {{step}}/{{total}}",
+      "state": "Zustand",
+      "loop": "Schleifenzähler",
+      "iteration": "Durchlauf i = {{i}}",
+      "phases": "Reihenfolge der Auswertung"
+    },
+    "predict": {
+      "question": "Was gibt das Programm aus?",
+      "label": "Deine Vorhersage",
+      "check": "Vorhersage prüfen",
+      "hint": "Erst vorhersagen, dann ausprobieren.",
+      "correct": "Richtig — genau so.",
+      "wrong": "Nicht ganz — schau dir das Ergebnis an.",
+      "yours": "Deine Vorhersage",
+      "actual": "Tatsächliche Ausgabe",
+      "reset": "Neue Vorhersage"
+    },
+    "sandbox": {
+      "title": "Selbst ausprobieren",
+      "editor": "Code zum Ausprobieren",
+      "run": "Ausführen",
+      "reset": "Code zurücksetzen",
+      "console": "KONSOLE",
+      "running": "Läuft …",
+      "empty": "Keine Ausgabe.",
+      "timeout": "Nach 2 Sekunden kam keine Rückmeldung. Der Lauf wurde abgebrochen – prüfe, ob eine Schleife endlos läuft.",
+      "note": "Dein Code läuft isoliert in einer Sandbox im Browser, ohne Zugriff auf diese Seite oder deine Daten."
+    },
+    "errors": {
+      "kicker": "FEHLER-TRAINER",
+      "title": "Welche Zeile verursacht den Fehler?",
+      "progress": "Übung {{current}} von {{total}} · Klicke die Zeile mit der Ursache an.",
+      "message": "Fehlermeldung",
+      "code": "Codezeilen",
+      "line": "Zeile {{line}}",
+      "correct": "Richtig, Zeile {{line}}.",
+      "wrong": "Zeile {{line}} ist es nicht.",
+      "fix": "KLEINSTE KORREKTUR",
+      "deleteLine": "Zeile {{line}} löschen.",
+      "next": "Nächste Übung"
+    },
+    "vocab": {
+      "eyebrow": "VOKABELN · {{language}}",
+      "title": "Syntax-Vokabeln",
+      "lead": "Kurze Karten zu den Bausteinen aus den Lektionen. Was du sicher weißt, kommt seltener wieder.",
+      "storageError": "Dein Lernstand konnte nicht vollständig gelesen oder gespeichert werden. Beschädigte Einträge wurden übersprungen.",
+      "dueCount": "Heute fällig: {{due}} von {{total}} Karten",
+      "boxesAria": "Karten pro Box",
+      "box": "Box {{box}}",
+      "reveal": "Antwort zeigen",
+      "revealKey": "Leertaste",
+      "known": "Gewusst",
+      "again": "Nochmal",
+      "doneTitle": "Für heute alles geschafft",
+      "doneText": "Die nächste Karte ist am {{date}} wieder dran.",
+      "queueTitle": "Heute dran",
+      "help": "Tastatur: Leertaste oder Enter zeigt die Antwort, 1 bedeutet „Gewusst“, 2 bedeutet „Nochmal“. Gewusste Karten wandern eine Box weiter und kommen nach 1, 2, 4, 8 oder 16 Tagen wieder. Bei „Nochmal“ geht die Karte zurück in Box 1 und ist morgen wieder dran."
+    },
+    "diff": {
+      "eyebrow": "KI-ÄNDERUNGEN PRÜFEN",
+      "title": "Was ändert dieser Diff wirklich?",
+      "lead": "KI-Assistenten ändern oft mehr, als sie ankündigen. Finde die Zeilen, die das Verhalten ändern, und trenne sie von reiner Kosmetik.",
+      "modeAria": "Modus",
+      "modeExercises": "Übungen",
+      "modeOwn": "Eigenen Diff prüfen",
+      "languageLabel": "Sprache",
+      "exerciseCount": "ÜBUNG {{index}} VON {{total}}",
+      "next": "Nächste Übung",
+      "instructions": "Wähle jede geänderte Zeile aus, die das Verhalten ändert. Umbenennungen, Formatierung und Kommentare lässt du unmarkiert.",
+      "before": "Vorher",
+      "after": "Nachher",
+      "row": "Zeile {{number}}",
+      "noLine": "keine Zeile",
+      "changesBehavior": "ändert das Verhalten",
+      "check": "Prüfen",
+      "score": "{{correct}} von {{total}} Änderungen richtig eingeordnet",
+      "success": "Alles richtig: Du hast jede Zeile gefunden, die das Verhalten ändert.",
+      "missedHint": "Mindestens eine Zeile ändert das Verhalten, aber du hast sie nicht markiert.",
+      "falseAlarmHint": "Mindestens eine markierte Zeile ist nur kosmetisch: Sie ändert Namen, Formatierung oder Kommentare, aber nicht das Verhalten.",
+      "pattern": "Muster: {{pattern}}",
+      "feedback": {
+        "hit": "Richtig: ändert das Verhalten",
+        "missed": "Übersehen: Diese Zeile ändert das Verhalten",
+        "falseAlarm": "Nur kosmetisch: ändert das Verhalten nicht",
+        "cosmetic": "Richtig: nur kosmetisch"
+      },
+      "patterns": {
+        "swallowed": "Verschluckte Fehler",
+        "silentDefault": "Stille Default-Änderungen",
+        "boundary": "Grenzwert geändert",
+        "shadowed": "Name verschattet",
+        "unchecked": "Ungeprüfte Eingaben",
+        "dependency": "Abhängigkeit ohne Prüfung"
+      },
+      "own": {
+        "label": "Unified Diff einfügen",
+        "hint": "Zum Beispiel die Ausgabe von git diff. Dein Diff bleibt in diesem Browser; gespeichert werden nur deine Antworten.",
+        "example": "Beispiel einfügen",
+        "clear": "Leeren",
+        "empty": "Kein Abschnitt gefunden. Ein Unified Diff braucht mindestens eine Zeile, die mit @@ beginnt.",
+        "unnamed": "Ohne Dateinamen",
+        "checklist": "Prüfliste",
+        "checklistLead": "Beantworte die Fragen, bevor du die Änderung übernimmst. Deine Antworten werden zu genau diesem Diff gespeichert.",
+        "storageError": "Deine Antworten konnten nicht gespeichert werden. Kopiere sie, bevor du die Seite schließt.",
+        "questions": {
+          "behavior": "Welche Zeilen ändern das Verhalten?",
+          "assumptions": "Welche Annahmen macht die Änderung?",
+          "edgeCases": "Welche Randfälle fehlen?",
+          "test": "Welcher Test würde den Fehler finden?"
+        }
+      }
+    },
+    "agent": {
+      "eyebrow": "AGENTEN BEIM ARBEITEN ZUSEHEN",
+      "title": "Agent-Labor",
+      "lead": "Verfolge fiktive Sitzungen von Coding-Agenten Schritt für Schritt und lerne typische Muster in KI-Code zu erkennen.",
+      "tabsAria": "Bereiche im Agent-Labor",
+      "tabs": {
+        "sessions": "Sitzungen",
+        "patterns": "Muster"
+      },
+      "sessions": {
+        "pickerAria": "Sitzung wählen",
+        "fictional": "FIKTIVE SITZUNG · PFADE UND AUSGABEN SIND BEISPIELE",
+        "task": "Auftrag",
+        "progress": "Schritt {{step}} von {{total}}",
+        "wrapProgress": "Auswertung",
+        "logAria": "Verlauf der Sitzung",
+        "critical": "Kritischer Schritt",
+        "command": "Befehl",
+        "output": "Ausgabe",
+        "change": "Ergebnis:",
+        "check": "PRÜFFRAGE",
+        "correct": "Richtig.",
+        "incorrect": "Nicht ganz.",
+        "missedTitle": "Was hat der Agent übersehen?",
+        "demandTitle": "Das hätte ein Review verlangen müssen",
+        "score": "{{correct}} von {{total}} Prüffragen richtig beantwortet.",
+        "next": "Nächster Schritt",
+        "back": "Schritt zurück",
+        "restart": "Von vorn beginnen"
+      },
+      "patterns": {
+        "lead": "Vorher zeigt, wie ein Agent es oft liefert. Nachher zeigt, wie es nach dem Review aussehen sollte.",
+        "before": "Vorher",
+        "after": "Nachher",
+        "signs": "So erkennst du es",
+        "snippetAria": "{{label}}: {{name}}"
+      }
+    },
+    "cli": {
+      "eyebrow": "KOMMANDOZEILE / KI-AGENTEN",
+      "title": "CLI-Wörterbuch",
+      "lead": "Ein Agent will etwas im Terminal ausführen? Schlag nach, was der Befehl tut, was er zerstören kann und was du vorher prüfst.",
+      "referenceHeading": "Befehle nachschlagen",
+      "filterAria": "Nach Risiko filtern",
+      "filterAll": "Alle ({{number}})",
+      "filterRisk": "{{label}} ({{number}})",
+      "risk": {
+        "safe": "Sicher",
+        "caution": "Vorsicht",
+        "danger": "Gefährlich"
+      },
+      "searchLabel": "Befehle durchsuchen",
+      "searchPlaceholder": "z. B. git, löschen, Windows",
+      "resultCount": "{{shown}} von {{total}} Befehlen",
+      "empty": "Kein Befehl passt zu deinem Filter.",
+      "destroys": "Was kaputtgehen oder durchsickern kann",
+      "check": "Erst prüfen",
+      "windows": "Unter Windows",
+      "quiz": {
+        "heading": "Erlaubst du das?",
+        "lead": "Ein Agent schlägt einen Befehl vor. Entscheide, ob du ihn erlaubst, erst prüfst oder ablehnst.",
+        "score": "{{score}} von {{total}} richtig",
+        "scenario": "Szenario {{number}}",
+        "proposed": "Vorgeschlagener Befehl:",
+        "choicesAria": "Deine Entscheidung zu Szenario {{number}}",
+        "allow": "Erlauben",
+        "check": "Erst prüfen",
+        "deny": "Ablehnen",
+        "correct": "Richtig.",
+        "incorrect": "Nicht ganz.",
+        "retry": "Nochmal versuchen"
+      }
     }
   }
 }

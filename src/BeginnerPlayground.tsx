@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Lesson } from './curriculum/types';
+import { matchesPrediction, predictionFor } from './traceScripts';
 
 type Member = { id: number; name: string; active: boolean; score: number; city: string | null };
 const members: Member[] = [
@@ -119,7 +120,7 @@ export function BeginnerPlayground({ language, lesson }: {
         result = <table className="result-table"><thead><tr><th>name</th><th>city</th></tr></thead><tbody>{sqlRows.filter(row => nullOnly ? row.city === null : row.city !== null).map(row => <tr key={row.id}><td>{row.name}</td><td>{row.city ?? 'NULL'}</td></tr>)}</tbody></table>;
         break;
     }
-    return <InteractivePanel title={title} language={language}>{controls}<Output>{result}</Output></InteractivePanel>;
+    return <InteractivePanel title={title} language={language} lesson={lesson}>{controls}<Output>{result}</Output></InteractivePanel>;
   }
 
   switch (lesson.id) {
@@ -247,16 +248,150 @@ export function BeginnerPlayground({ language, lesson }: {
       result = step > 0 && <Output>{lesson.explanation}</Output>;
   }
 
-  return <InteractivePanel title={title} language={language}>{controls}{result}</InteractivePanel>;
+  return <InteractivePanel title={title} language={language} lesson={lesson}>{controls}{result}</InteractivePanel>;
 }
 
-function InteractivePanel({ title, language, children }: { title: string; language: string; children: React.ReactNode }) {
-  const { t } = useTranslation();
+function InteractivePanel({ title, language, lesson, children }: { title: string; language: string; lesson: Lesson; children: React.ReactNode }) {
+  const { t, i18n } = useTranslation();
+  const accepted = predictionFor(language, lesson.id, i18n.resolvedLanguage ?? i18n.language);
+  const [checkedGuess, setCheckedGuess] = useState<string | null>(null);
+  // The controls stay visible and usable during the prediction step; they are only toned down.
+  const pending = accepted !== undefined && checkedGuess === null;
   return <section className="beginner-playground" aria-label={t('app.playground.aria')}>
     <div className="beginner-playground-head"><span>{t('app.playground.kicker')}</span><strong>{title}</strong></div>
-    <div className="beginner-playground-body">{children}</div>
+    <div className="beginner-playground-body">
+      {accepted && <Prediction accepted={accepted} checkedGuess={checkedGuess} onCheck={setCheckedGuess} />}
+      <div className={pending ? 'predict-exercise is-pending' : 'predict-exercise'}>{children}</div>
+    </div>
+    {language === 'JavaScript' && <JsSandbox code={lesson.code} />}
     <p>{t('app.playground.footnote')} {language === 'SQL' ? t('app.playground.footnoteSql') : t('app.playground.footnoteCode')}</p>
   </section>;
+}
+
+function Prediction({ accepted, checkedGuess, onCheck }: {
+  accepted: string[]; checkedGuess: string | null; onCheck: (guess: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [guess, setGuess] = useState('');
+  if (checkedGuess === null) {
+    return <form className="predict" onSubmit={event => { event.preventDefault(); if (guess.trim()) onCheck(guess); }}>
+      <p className="predict-question">{t('app.predict.question')}</p>
+      <label className="lab-control">{t('app.predict.label')}<input type="text" value={guess} onChange={event => setGuess(event.target.value)} /></label>
+      <div className="trace-actions"><button type="submit" className="outline-button" disabled={!guess.trim()}>{t('app.predict.check')}</button></div>
+      <p className="predict-hint">{t('app.predict.hint')}</p>
+    </form>;
+  }
+  const correct = matchesPrediction(checkedGuess, accepted);
+  return <div className="predict">
+    <p className="predict-question">{t('app.predict.question')}</p>
+    <p role="status" className={correct ? 'predict-feedback is-correct' : 'predict-feedback is-wrong'}>{correct ? t('app.predict.correct') : t('app.predict.wrong')}</p>
+    <dl className="predict-compare">
+      <dt>{t('app.predict.yours')}</dt><dd>{checkedGuess}</dd>
+      <dt>{t('app.predict.actual')}</dt><dd className="predict-actual">{accepted[0]}</dd>
+    </dl>
+    <div className="trace-actions"><button type="button" className="outline-button" onClick={() => { setGuess(''); onCheck(null); }}>{t('app.predict.reset')}</button></div>
+  </div>;
+}
+
+type SandboxLine = { kind: 'line' | 'error'; text: string };
+type SandboxStatus = 'idle' | 'running' | 'done' | 'timeout';
+const SANDBOX_TIMEOUT_MS = 2000;
+
+/**
+ * Runs learner code without giving it access to this page.
+ *
+ * Safety model:
+ * - The code never runs in this document: no eval or new Function here.
+ * - Each run gets a fresh, hidden iframe with sandbox="allow-scripts" and deliberately
+ *   WITHOUT allow-same-origin. The frame therefore has an opaque origin: it cannot read
+ *   this page's DOM, cookies or localStorage, cannot navigate the top window, open popups
+ *   or submit forms.
+ * - The code is embedded as a JSON string literal (with "<" escaped), so it cannot close
+ *   the surrounding <script> tag; it is evaluated inside the frame only.
+ * - The frame reports console output via postMessage. We accept a message only if it
+ *   comes from exactly that frame's window (event.source) and carries this run's id, and
+ *   we render the received text as plain text.
+ * - Without a completion message within SANDBOX_TIMEOUT_MS the frame is removed.
+ */
+function JsSandbox({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const [source, setSource] = useState(code);
+  const [lines, setLines] = useState<SandboxLine[]>([]);
+  const [status, setStatus] = useState<SandboxStatus>('idle');
+  const stopRun = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRun.current?.(), []);
+
+  function run() {
+    stopRun.current?.();
+    const runId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-scripts');
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.tabIndex = -1;
+    iframe.style.display = 'none';
+    iframe.srcdoc = sandboxDocument(source, runId);
+    const collected: SandboxLine[] = [];
+    const stop = () => {
+      window.removeEventListener('message', onMessage);
+      window.clearTimeout(timer);
+      iframe.remove();
+      if (stopRun.current === stop) stopRun.current = null;
+    };
+    function onMessage(event: MessageEvent) {
+      if (event.source !== iframe.contentWindow) return;
+      const data = event.data as { id?: unknown; type?: unknown; text?: unknown } | null;
+      if (!data || data.id !== runId) return;
+      if ((data.type === 'line' || data.type === 'error') && typeof data.text === 'string') {
+        collected.push({ kind: data.type, text: data.text });
+        setLines([...collected]);
+      } else if (data.type === 'done') {
+        stop();
+        setStatus('done');
+      }
+    }
+    const timer = window.setTimeout(() => { stop(); setStatus('timeout'); }, SANDBOX_TIMEOUT_MS);
+    window.addEventListener('message', onMessage);
+    stopRun.current = stop;
+    setLines([]);
+    setStatus('running');
+    document.body.appendChild(iframe);
+  }
+
+  return <div className="js-sandbox">
+    <strong className="js-sandbox-title">{t('app.sandbox.title')}</strong>
+    <textarea aria-label={t('app.sandbox.editor')} value={source} spellCheck={false} rows={Math.min(12, Math.max(3, source.split('\n').length + 1))} onChange={event => setSource(event.target.value)} />
+    <div className="trace-actions">
+      <button type="button" className="outline-button" onClick={run}>{t('app.sandbox.run')}</button>
+      <button type="button" className="outline-button" disabled={source === code} onClick={() => setSource(code)}>{t('app.sandbox.reset')}</button>
+    </div>
+    <div className="js-sandbox-console" aria-live="polite">
+      <span>{t('app.sandbox.console')}</span>
+      <pre>{lines.map((line, i) => <span key={i} className={line.kind === 'error' ? 'js-sandbox-error' : undefined}>{line.text}{'\n'}</span>)}{status === 'running' && t('app.sandbox.running')}{status === 'done' && lines.length === 0 && t('app.sandbox.empty')}</pre>
+      {status === 'timeout' && <p role="alert" className="js-sandbox-error">{t('app.sandbox.timeout')}</p>}
+    </div>
+    <p className="js-sandbox-note">{t('app.sandbox.note')}</p>
+  </div>;
+}
+
+/** HTML for the sandboxed frame; the learner's code only ever appears as an escaped string literal. */
+function sandboxDocument(code: string, runId: string) {
+  const literal = (value: string) => JSON.stringify(value).replace(/</g, '\\u003c');
+  return `<!doctype html><meta charset="utf-8"><script>
+(() => {
+  const id = ${literal(runId)};
+  // Output of the learner's own code is not secret; the opaque-origin frame cannot know a stricter target.
+  const send = (type, text) => parent.postMessage({ id, type, text }, '*');
+  const show = value => {
+    if (typeof value === 'string') return value;
+    try { const json = JSON.stringify(value); return json === undefined ? String(value) : json; } catch { return String(value); }
+  };
+  for (const method of ['log', 'info', 'warn', 'error', 'debug']) console[method] = (...args) => send('line', args.map(show).join(' '));
+  window.addEventListener('error', event => send('error', String(event.message)));
+  try { (0, eval)(${literal(code)}); }
+  catch (error) { send('error', error && error.name ? error.name + ': ' + error.message : String(error)); }
+  send('done');
+})();
+</script>`;
 }
 
 function ValueRow({ label, children }: { label: string; children: React.ReactNode }) {
