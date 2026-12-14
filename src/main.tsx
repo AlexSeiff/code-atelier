@@ -16,11 +16,7 @@ import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
 import './styles.css';
-import './improvements.css';
-import './readability.css';
-import './curriculum.css';
 import './beginner-playground.css';
-import './locale-switch.css';
 
 function syncDocument() {
   document.documentElement.lang = i18n.resolvedLanguage ?? i18n.language;
