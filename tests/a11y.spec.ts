@@ -93,8 +93,7 @@ function tinyText(page: Page) {
       const element = node.parentElement;
       if (!text || !element) continue;
       const size = parseFloat(getComputedStyle(element).fontSize);
-      // font-size:0 hides labels in the collapsed mobile sidebar; that text is not rendered.
-      if (size === 0 || size >= 12) continue;
+      if (size >= 12) continue;
       const rect = element.getBoundingClientRect();
       if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || rect.width <= 1 || rect.height <= 1) continue;
       found.push(`${element.tagName.toLowerCase()}.${[...element.classList].join('.')}: ${size}px '${text.slice(0, 30)}'`);
@@ -159,18 +158,20 @@ test.describe('keyboard and media preferences', () => {
     expect(focused.color).toBe('rgb(63, 114, 85)');
   });
 
-  test('fonts are self-hosted: no request reaches Google Fonts and all three families load', async ({ page }) => {
+  test('fonts are self-hosted: no request reaches Google Fonts and all four families load', async ({ page }) => {
     const external: string[] = [];
     page.on('request', request => { if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) external.push(request.url()); });
     await home(page);
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready;
-      const fonts = ['400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"', '500 16px "DM Mono"', '600 16px Manrope', '800 16px Manrope'];
+      const fonts = ['400 16px "DM Sans"', '700 16px "DM Sans"', '400 16px "DM Mono"', '500 16px "DM Mono"', '600 16px Manrope', '800 16px Manrope', 'italic 400 16px Gelasio'];
       const entries = await Promise.all(fonts.map(async font => [font, (await document.fonts.load(font, 'Code')).length > 0 && document.fonts.check(font, 'Code')] as const));
       return Object.fromEntries(entries);
     });
     expect(loaded).toEqual(Object.fromEntries(Object.keys(loaded).map(font => [font, true])));
-    expect(Object.keys(loaded)).toHaveLength(6);
+    expect(Object.keys(loaded)).toHaveLength(7);
+    // The italic accent of the overview heading renders in the self-hosted serif, not a system fallback.
+    expect(await page.locator('.welcome-row h1 em').evaluate(element => getComputedStyle(element).fontFamily)).toMatch(/^Gelasio,/);
     expect(external).toEqual([]);
   });
 
@@ -192,5 +193,106 @@ test.describe('keyboard and media preferences', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await home(page);
     expect(await longestTransition(page, '.locale-switch button')).toBeGreaterThan(100);
+  });
+});
+
+/** Per nav button: the text a sighted user sees, its smallest font size, the button height and whether the text fits. */
+const navItems = (page: Page) => page.locator('.main-nav .nav-item').evaluateAll(buttons => buttons.map(button => {
+  const visible: { text: string; size: number; fits: boolean }[] = [];
+  const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement!;
+    const rect = element.getBoundingClientRect();
+    if (!node.textContent?.trim() || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || rect.width <= 1 || rect.height <= 1) continue;
+    visible.push({ text: node.textContent.trim(), size: parseFloat(getComputedStyle(element).fontSize), fits: element.scrollWidth <= element.clientWidth + 1 && rect.right <= button.getBoundingClientRect().right + 1 });
+  }
+  return { visible, height: button.getBoundingClientRect().height, current: button.getAttribute('aria-current') };
+}));
+
+for (const [lang, locale, labels] of [
+  ['de', 'de-DE', ['Übersicht', 'Lernpfade', 'Übungslabor', 'Vokabeln', 'Diff-Betrachter', 'Agent-Labor', 'CLI-Wörterbuch', 'Meine Notizen']],
+  ['en', 'en-US', ['Overview', 'Learning paths', 'Practice lab', 'Vocabulary', 'Diff reviewer', 'Agent lab', 'CLI guide', 'My notes']],
+] as const) {
+  test.describe(`mobile navigation rail (${lang})`, () => {
+    test.use({ viewport: viewports.mobile, locale });
+
+    test('every page has a visible text label of at least 12px inside a 44px tall target, named by its full label', async ({ page }) => {
+      await home(page, lang);
+      const nav = page.locator('.main-nav');
+      for (const label of labels) await expect(nav.getByRole('button', { name: label, exact: true })).toBeVisible();
+      const items = await navItems(page);
+      expect(items).toHaveLength(labels.length);
+      items.forEach((item, i) => {
+        expect(item.visible.length, labels[i]).toBeGreaterThan(0);
+        for (const text of item.visible) {
+          expect(text.size, `${labels[i]}: ${text.text}`).toBeGreaterThanOrEqual(12);
+          expect(text.fits, `${labels[i]}: '${text.text}' is clipped`).toBe(true);
+          // WCAG 2.5.3 Label in Name: the visible short label is part of the accessible name.
+          expect(labels[i].toLocaleLowerCase(lang)).toContain(text.text.toLocaleLowerCase(lang));
+        }
+        expect(item.height, labels[i]).toBeGreaterThanOrEqual(44);
+      });
+      // The rail itself never scrolls sideways.
+      expect(await page.locator('.sidebar').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  });
+}
+
+test.describe('navigation semantics and icons', () => {
+  test.use({ locale: 'de-DE' });
+
+  for (const [name, viewport] of Object.entries(viewports)) {
+    test(`${name}: icons are aria-hidden SVGs of one size, and the active page keeps aria-current`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await home(page);
+      const icons = await page.locator('.main-nav .nav-item').evaluateAll(buttons => buttons.map(button => {
+        const svg = button.querySelectorAll('svg');
+        const rect = svg[0]?.getBoundingClientRect();
+        return { svgs: svg.length, hidden: svg[0]?.getAttribute('aria-hidden'), width: rect?.width, height: rect?.height, stroke: svg[0] && getComputedStyle(svg[0]).strokeWidth };
+      }));
+      expect(icons).toHaveLength(8);
+      for (const icon of icons) expect(icon).toEqual({ svgs: 1, hidden: 'true', width: 20, height: 20, stroke: '1.75px' });
+      // No glyph characters remain: the visible text of each button is a label only.
+      expect(await page.locator('.main-nav .nav-icon').evaluateAll(icons => icons.every(icon => !icon.textContent?.trim()))).toBe(true);
+
+      const nav = page.locator('.main-nav');
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(nav.getByRole('button', { name: 'Übersicht' })).toHaveAttribute('aria-current', 'page');
+      // Keyboard: focus a nav button and activate it with Enter.
+      await nav.getByRole('button', { name: 'Vokabeln' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(nav.getByRole('button', { name: 'Vokabeln' })).toHaveAttribute('aria-current', 'page');
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 1, name: 'Vokabeln' })).toBeVisible();
+    });
+  }
+});
+
+test.describe('one monospace family for code', () => {
+  test.use({ locale: 'de-DE', viewport: viewports.desktop });
+
+  const monoFamilies = (page: Page) => page.evaluate(() => {
+    const selectors = ['.syntax-block', '.syntax-block code', '.cm-content', '.cm-gutters', '.js-sandbox textarea', '.js-sandbox-console pre', '.error-lines code', '.error-message', '.trace-source code', '.cli-card-toggle code', '.diff-row', '.diff-input', '.agent-command', '.run-help pre', '.editor-heading span', '.lesson-list-number', 'code', 'pre', 'kbd'];
+    const found: Record<string, string> = {};
+    for (const selector of selectors) for (const element of document.querySelectorAll(selector)) found[selector] = getComputedStyle(element).fontFamily;
+    return found;
+  });
+
+  test('code blocks, the editor and inline code all use the --font-mono stack', async ({ page }) => {
+    const seen: Record<string, string> = {};
+    await openLesson(page, 'de');
+    Object.assign(seen, await monoFamilies(page));
+    await page.getByRole('dialog').getByRole('button', { name: 'Lektion schließen' }).click();
+    for (const target of ['Übungslabor', 'CLI-Wörterbuch', 'Diff-Betrachter', 'Agent-Labor', 'Lernpfade']) {
+      await nav(page, target);
+      if (target === 'Übungslabor') await expect(page.locator('.cm-editor')).toBeVisible();
+      Object.assign(seen, await monoFamilies(page));
+    }
+    const token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim());
+    expect(token).toMatch(/^'DM Mono'/);
+    // Every kind of code seen on the way renders with the same family list, led by DM Mono.
+    for (const selector of ['.syntax-block', '.cm-content', '.cm-gutters', '.js-sandbox textarea', '.trace-source code', '.cli-card-toggle code', '.diff-row', '.agent-command', '.lesson-list-number']) expect(seen[selector], selector).toBeDefined();
+    expect(new Set(Object.values(seen)), JSON.stringify(seen, null, 1)).toEqual(new Set([Object.values(seen)[0]]));
+    expect(Object.values(seen)[0]).toMatch(/^"DM Mono", /);
   });
 });

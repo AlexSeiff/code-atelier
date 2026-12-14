@@ -35,7 +35,7 @@ test('notes highlight inline as code is edited and treat HTML as source text', a
 test('larger mobile text does not overflow the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.locator('.track-card h3').first()).toHaveCSS('font-size', '19px');
+  await expect(page.locator('.track-card h3').first()).toHaveCSS('font-size', '20px');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.getByRole('button', { name: 'Erste Lektion starten' }).click();
   await expect(page.locator('.lesson-intro')).toHaveCSS('font-size', '17px');

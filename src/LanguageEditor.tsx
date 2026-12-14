@@ -9,22 +9,23 @@ import { openSearchPanel, searchKeymap } from '@codemirror/search';
 import { tags } from '@lezer/highlight';
 import { editorConfig, loadedLanguageSupport, loadLanguageSupport } from './editorLanguages';
 
+// Colours and fonts come from the tokens in tokens.css, shared with the static code blocks.
 const colors = HighlightStyle.define([
-  { tag: tags.keyword, color: '#569cd6' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#ce9178' },
-  { tag: tags.comment, color: '#6a9955' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#b5cea8' },
-  { tag: [tags.typeName, tags.className], color: '#4ec9b0' },
-  { tag: tags.function(tags.variableName), color: '#dcdcaa' },
-  { tag: [tags.variableName, tags.propertyName], color: '#9cdcfe' },
+  { tag: tags.keyword, color: 'var(--syntax-keyword)' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--syntax-string)' },
+  { tag: tags.comment, color: 'var(--syntax-comment)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--syntax-number)' },
+  { tag: [tags.typeName, tags.className], color: 'var(--syntax-type)' },
+  { tag: tags.function(tags.variableName), color: 'var(--syntax-function)' },
+  { tag: [tags.variableName, tags.propertyName], color: 'var(--syntax-variable)' },
 ]);
 
 const theme = EditorView.theme({
-  '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4', fontSize: '16px' },
-  '&.cm-focused': { outline: '2px solid #78a580', outlineOffset: '2px' },
-  '.cm-content': { fontFamily: "Consolas, 'Cascadia Code', monospace", minHeight: '230px', padding: '12px 0', caretColor: '#fff' },
-  '.cm-scroller': { overflow: 'auto', lineHeight: '1.7', maxHeight: '600px' },
-  '.cm-gutters': { backgroundColor: '#252526', color: '#999', border: 'none' },
+  '&': { backgroundColor: 'var(--code-bg)', color: 'var(--code-text)', fontSize: 'var(--fs-16)' },
+  '&.cm-focused': { outline: '2px solid var(--focus-ring)', outlineOffset: '2px' },
+  '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-mono)', lineHeight: '1.7', maxHeight: '600px' },
+  '.cm-content': { minHeight: '230px', padding: '12px 0', caretColor: '#fff' },
+  '.cm-gutters': { backgroundColor: 'var(--code-bar)', color: '#999', border: 'none' },
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#ffffff08' },
   '.cm-cursor': { borderLeftColor: '#fff' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: '#264f78' },

@@ -18,7 +18,17 @@
       "vocab": "Vocabulary",
       "diff": "Diff reviewer",
       "agent": "Agent lab",
-      "cli": "CLI guide"
+      "cli": "CLI guide",
+      "short": {
+        "overview": "Overview",
+        "paths": "Paths",
+        "lab": "Practice",
+        "notes": "Notes",
+        "vocab": "Vocab",
+        "diff": "Diff",
+        "agent": "Agent",
+        "cli": "CLI"
+      }
     },
     "breadcrumb": {
       "area": "Learning space"

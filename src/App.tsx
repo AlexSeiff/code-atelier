@@ -14,20 +14,21 @@ import { VocabTrainer } from './vocab/VocabTrainer';
 import { DiffReviewer } from './aiDiff/DiffReviewer';
 import { AgentLab } from './agentLab/AgentLab';
 import { CliGuide } from './cliGuide/CliGuide';
+import { AgentIcon, CliIcon, DiffIcon, LabIcon, NotesIcon, OverviewIcon, PathsIcon, VocabIcon } from './icons';
 
 const NotesEditor = lazy(() => import('./NotesEditor').then(module => ({ default: module.NotesEditor })));
 const PracticeLab = lazy(() => import('./PracticeLab').then(module => ({ default: module.PracticeLab })));
 
 // The second entry names the page; its label comes from the locale files.
 const navigation = [
-  ['◫', 'Overview'],
-  ['◎', 'Learning paths'],
-  ['⌘', 'Practice lab'],
-  ['✦', 'Vocabulary'],
-  ['±', 'AI diff'],
-  ['⟳', 'Agent lab'],
-  ['›_', 'CLI guide'],
-  ['▤', 'My notes'],
+  [OverviewIcon, 'Overview'],
+  [PathsIcon, 'Learning paths'],
+  [LabIcon, 'Practice lab'],
+  [VocabIcon, 'Vocabulary'],
+  [DiffIcon, 'AI diff'],
+  [AgentIcon, 'Agent lab'],
+  [CliIcon, 'CLI guide'],
+  [NotesIcon, 'My notes'],
 ] as const;
 type Page = (typeof navigation)[number][1];
 const completedKey = 'atelier-completed';
@@ -80,6 +81,19 @@ export default function App() {
       case 'Agent lab': return t('app.nav.agent');
       case 'CLI guide': return t('app.nav.cli');
       case 'My notes': return t('app.nav.notes');
+    }
+  };
+  // Short labels for the narrow mobile rail; each is part of the full label, which stays the accessible name.
+  const navShortLabel = (page: Page): string => {
+    switch (page) {
+      case 'Overview': return t('app.nav.short.overview');
+      case 'Learning paths': return t('app.nav.short.paths');
+      case 'Practice lab': return t('app.nav.short.lab');
+      case 'Vocabulary': return t('app.nav.short.vocab');
+      case 'AI diff': return t('app.nav.short.diff');
+      case 'Agent lab': return t('app.nav.short.agent');
+      case 'CLI guide': return t('app.nav.short.cli');
+      case 'My notes': return t('app.nav.short.notes');
     }
   };
   const activeNavLabel = navLabel(activeNav);
@@ -211,13 +225,13 @@ export default function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <a className="brand" href="#" onClick={() => setActiveNav('Overview')}>
-        <span className="brand-mark">&lt;/&gt;</span><span>code<span className="brand-light">atelier</span></span>
+        <span className="brand-mark">&lt;/&gt;</span><span className="brand-name">code<span className="brand-light">atelier</span></span>
       </a>
       <div className="side-label">{t('app.sidebar.area')}</div>
       <nav className="main-nav" aria-label={t('app.nav.aria')}>
-        {navigation.map(([icon, label]) =>
+        {navigation.map(([Icon, label]) =>
           <button key={label} aria-current={activeNav === label ? 'page' : undefined} className={`nav-item ${activeNav === label ? 'selected' : ''}`} onClick={() => setActiveNav(label)}>
-            <span className="nav-icon" aria-hidden="true">{icon}</span>{navLabel(label)}
+            <Icon /><span className="nav-label">{navLabel(label)}</span><span className="nav-short" aria-hidden="true">{navShortLabel(label)}</span>
           </button>)}
       </nav>
       <div className="side-label language-label">{t('app.sidebar.languages')}</div>

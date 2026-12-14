@@ -18,7 +18,17 @@
       "vocab": "Vokabeln",
       "diff": "Diff-Betrachter",
       "agent": "Agent-Labor",
-      "cli": "CLI-Wörterbuch"
+      "cli": "CLI-Wörterbuch",
+      "short": {
+        "overview": "Übersicht",
+        "paths": "Lernpfade",
+        "lab": "Übung",
+        "notes": "Notizen",
+        "vocab": "Vokabeln",
+        "diff": "Diff",
+        "agent": "Agent",
+        "cli": "CLI"
+      }
     },
     "breadcrumb": {
       "area": "Lernbereich"

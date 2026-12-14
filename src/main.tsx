@@ -15,6 +15,8 @@ import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
+// Only the italic accent in the overview heading; Latin covers German and English.
+import '@fontsource/gelasio/latin-400-italic.css';
 import './styles.css';
 import './beginner-playground.css';
 

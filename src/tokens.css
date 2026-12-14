@@ -1,16 +1,125 @@
 /*
- * Semantic text tokens. Each one is measured against every light surface it sits on
+ * Design tokens. Global and feature stylesheets use these instead of literal values.
+ *
+ * Semantic text tokens are measured against every light surface they sit on
  * (#fcfcfa, #fdfdfa, #fbfcf9, #fbfcf8, #f6f7f3, #fafbf8, #eaf0e7, #eaf1e9, #e7efe4, #e8efe4,
  * #edf3eb, #f2f6ef, #f2eee6, #f4f5f1, #f0f4ed, #f2f4ef, #ffffff); the lowest ratio is noted.
  */
 :root{
+  /* Text */
   --text-strong:#242c25;   /* headings, ≥12.2:1 */
+  --text-heading:#2d362e;  /* section and card headings, ≥11:1 */
   --text:#39433a;          /* body copy, ≥8.8:1 */
-  --text-muted:#5a655b;    /* helper text and descriptions, ≥5.2:1 */
+  --text-muted:#5a655b;    /* helper text, descriptions, navigation, ≥5.2:1 */
   --text-subtle:#5f6b60;   /* labels, eyebrows, kickers, metadata, ≥4.75:1 */
-  --text-accent:#3d6b4c;   /* green text links and arrows, ≥5.2:1 */
+  --text-accent:#3d6b4c;   /* green text links, selected navigation, ≥5.2:1 */
+  --text-accent-display:#65836b; /* large display text only (≥24px), ≥3.6:1 */
   --text-warm:#80552f;     /* labels on the warm challenge tint, ≥5.5:1 */
+  --text-warm-muted:#766a5c; /* body text on the warm challenge tint, ≥4.9:1 */
+  --text-wrong:#926651;    /* wrong-answer text on its tint, ≥4.6:1 */
+  --text-on-accent:#ffffff;
+  --text-inverse:#f4f7f1;
   --focus-ring:#3f7255;    /* ≥5.2:1 against the page, top bar and field backgrounds */
+
+  /* Surfaces */
+  --surface-page:#f6f7f3;
+  --surface-sidebar:#fcfcfa;
+  --surface-topbar:rgba(252,252,250,.72);
+  --surface-card:#fdfdfa;
+  --surface-raised:#fbfcf9;
+  --surface-field:#ffffff;
+  --surface-muted:#f4f5f1;
+  --surface-hover:#f4f6f1;
+  --surface-selected:#eaf1e9;
+  --surface-banner:#eaf0e7;
+  --surface-insight:#edf3eb;
+  --surface-warm:#f2eee6;
+  --surface-inverse:#28372b;
+  --backdrop:#20282075;
+
+  /* Borders */
+  --border:#e6e9e1;
+  --border-strong:#dfe5dd;
+  --border-field:#cbd7c5;
+  --border-hover:#b9cbb8;
+  --border-insight:#84a384;
+
+  /* Accent fills */
+  --accent:#427453;
+  --accent-hover:#345f44;
+  --accent-strong:#3f7255;
+  --accent-soft:#e4eddf;
+
+  /* Status */
+  --correct-bg:#f1f7ef; --correct-border:#9bb99c;
+  --wrong-bg:#fbf2ee;   --wrong-border:#e0b7a9;
+  --warning-bg:#fff0d9; --warning-border:#d6b27a; --warning-text:#6b461e;
+
+  /* Decorative tints (track symbols, overview cards) */
+  --tint-green-bg:#e9f0e7; --tint-green-fg:#56735b;
+  --tint-sand-bg:#f2eee4;  --tint-sand-fg:#8e795a;
+  --tint-blue-bg:#eaf0f3;  --tint-blue-fg:#627c91;
+  --tint-clay-bg:#f4ece5;  --tint-clay-fg:#a46f52;
+  --progress-track:#edf0ea;
+  --progress-fill:#81a181;
+  --progress-ring:#648b6b;
+
+  /* Code surfaces (dark, VS Code-like) and syntax colours */
+  --code-bg:#1e1e1e;
+  --code-text:#d4d4d4;
+  --code-bar:#252526;
+  --code-bar-text:#eeeeee;
+  --code-bar-muted:#c4c4c4;
+  --code-file:#b4c6b8;
+  --code-toolbar:#303031;
+  --code-button:#3a3a3b;
+  --code-button-hover:#4b4b4c;
+  --code-button-border:#666666;
+  --code-frame:#53634f;
+  --syntax-keyword:#569cd6;
+  --syntax-string:#ce9178;
+  --syntax-comment:#6a9955;
+  --syntax-number:#b5cea8;
+  --syntax-function:#dcdcaa;
+  --syntax-type:#4ec9b0;
+  --syntax-variable:#9cdcfe;
+  --syntax-meta:#c586c0;
+
+  /* Shadows */
+  --shadow-card:0 6px 20px #3544330c;
+  --shadow-modal:0 22px 80px #17231835;
+  --shadow-toast:0 7px 25px #20282030;
+
+  /* Fonts: all self-hosted via @fontsource (see main.tsx). One monospace family for all code. */
+  --font-sans:'DM Sans',sans-serif;
+  --font-display:Manrope,sans-serif;
+  --font-mono:'DM Mono',ui-monospace,'Cascadia Code',Consolas,Menlo,monospace;
+  --font-serif:Gelasio,Georgia,serif; /* Gelasio is metric-compatible with Georgia */
+
+  /* Type scale (px). 12px is the floor for any visible text. */
+  --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px; --fs-17:17px; --fs-18:18px;
+  --fs-20:20px; --fs-22:22px; --fs-24:24px; --fs-26:26px; --fs-28:28px; --fs-30:30px; --fs-34:34px; --fs-46:46px;
+
+  /* Radii */
+  --radius-xs:3px;
+  --radius-sm:5px;
+  --radius-md:7px;
+  --radius-lg:9px;
+  --radius-xl:11px;
+  --radius-pill:999px;
+  --radius-round:50%;
+
+  /* Sizing */
+  --icon-size:20px;
+  --target-min:44px;       /* minimum touch target height on small screens */
+  --rail-width:76px;       /* mobile navigation rail */
+
+  /* Legacy aliases still used by feature stylesheets */
+  --ink:#202720;
+  --muted:#7d847b;
+  --line:var(--border);
+  --green:#417a5b;
+  --pale:var(--surface-selected);
 }
 /* Language marks keep their hue; 45% black reaches ≥4.87:1 on the 83%-white tint (JavaScript is the lowest).
    Declared on the mark itself because --lang-color is set inline per language. */
